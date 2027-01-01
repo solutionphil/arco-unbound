@@ -25,7 +25,7 @@ the release image. The AMS firmware is not distributed; the kit only knows check
 ## Source of the release image
 
 The release image contains these GPL-licensed programs as binaries. The versions below are those of release
-**1.2.14**; the notes of each release name its own.
+**1.2.15**; the notes of each release name its own.
 
 | Part | Version in the image | Licence | Source |
 |---|---|---|---|

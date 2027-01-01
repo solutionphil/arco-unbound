@@ -91,7 +91,7 @@ class ImageSourceOffer(unittest.TestCase):
     def test_versions_of_this_release(self):
         for s in ('`6.18.30-current-rockchip64`', '2022.07_armbian-2022.07-Se092-P66a8-Hd9fb-Vfc88-Bd0d2-R448a',
                   'Device tree blobs', 'klipper/tree/e6c3e65f', 'moonraker/tree/43264ce', 'crowsnest/tree/13d772b',
-                  '~/mainsail/release_info.json', '~/fluidd/release_info.json', 'release\n**1.2.14**'):
+                  '~/mainsail/release_info.json', '~/fluidd/release_info.json', 'release\n**1.2.15**'):
             self.assertIn(s, self.part)
 
     def test_written_offer(self):
