@@ -340,6 +340,8 @@ class UpdateList(unittest.TestCase):
             return {'version_info': vi}
         with mock.patch.object(self.s.mr, 'call', status):
             run(self.s.system_update())
+        self.s.upd_chosen = set(vi)                            # the list page (2027-01-01): all of them
+        self.s.update_pick_tap(None)
         return self.panel.desired[('confirm', 't_body', 'txt')].strip('"').replace('\\r', '\r').split('\r')
 
     VI = {'system': {'package_count': 12},

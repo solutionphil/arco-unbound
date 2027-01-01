@@ -436,13 +436,14 @@ well.</li>
 </ul>
 <p><a id="wifi-wpa2"></a></p>
 <p><strong>The printer does not join the Wi-Fi although the password is
-right</strong> Or it says <em>connected</em>, but
-<code>unbound.local</code> and the IP address do not answer, or the
-Wi-Fi is gone after a restart. Look at the encryption your router uses.
-With <strong>WPA2 + WPA3</strong> mixed, one owner’s printer did not get
-onto the network, and <strong>WPA2 (CCMP)</strong> alone solved it.
-Other routers work with the mixed setting, so change it only when you
-have this problem.</p>
+right</strong> Or the display says <em>No address from the router</em>,
+or <code>unbound.local</code> and the IP address do not answer, or the
+Wi-Fi is gone after a restart. (Before 1.2.13 the display said
+<em>connected</em> even without an address.) Look at the encryption your
+router uses. With <strong>WPA2 + WPA3</strong> mixed, one owner’s
+printer did not get onto the network, and <strong>WPA2 (CCMP)</strong>
+alone solved it. Other routers work with the mixed setting, so change it
+only when you have this problem.</p>
 <ol type="1">
 <li>In the router, set the security of the 2.4 GHz network to
 <strong>WPA2 (CCMP)</strong>, also called WPA2-PSK (AES). On a FRITZ!Box

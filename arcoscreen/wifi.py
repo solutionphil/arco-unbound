@@ -17,6 +17,7 @@ log = logging.getLogger('arcoscreen.wifi')
 WPA_CLI = '/usr/sbin/wpa_cli'
 IFACE = 'wlan0'
 CONNECT_TIMEOUT = 30
+ADDRESS_TIMEOUT = 20           # s for the router to give an address after joining
 
 
 def wpa(*args):
@@ -79,6 +80,7 @@ class Wifi(object):
         self.connected_ssid = None      # the name shown
         self.connected_raw = None       # its real bytes, for comparing (2026-12-14)
         self.ip = None
+        self.no_address = False         # joined, but the router has given the Wi-Fi no address (2027-01-01)
         self.selected = None
 
     # ------------------------------------------------------------------ status
@@ -93,10 +95,21 @@ class Wifi(object):
         self.connected_raw = ssidtext.decode_scan(st['ssid']) if ok else None
         self.connected_ssid = self.shown(self.connected_raw) if ok else None
         self.ip = st.get('ip_address') or None
+        # before the fallback below: that one is the address of another adapter (LAN)
+        self.no_address = bool(ok) and not self.ip
         if not self.ip:
             rc, out, _ = await self.run(['hostname', '-I'])
             self.ip = out.split()[0] if rc == 0 and out.split() else None
         self.render_status()
+
+    async def wait_address(self):
+        """after joining: True once the Wi-Fi has an address, False when none came within ADDRESS_TIMEOUT"""
+        for i in range(ADDRESS_TIMEOUT):
+            await self.refresh_status()
+            if not self.no_address:
+                return True
+            await self.sleep(1)
+        return False
 
     def shown(self, raw):
         """the text shown for a network's bytes; the panel's subclass also spells out characters its font lacks"""

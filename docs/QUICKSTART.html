@@ -554,10 +554,11 @@ troubleshooting guide in the kit says more).</p>
 <ul>
 <li><strong>With a network:</strong> in Mainsail or Fluidd, the macro
 <strong>UNBOUND_UPDATE</strong> or the update manager, entry
-<strong>arco-unbound</strong>. Or <code>unbound</code> → <code>6</code>.
-Then restart the printer once. When the update brings a new display
-firmware, the display asks after the restart whether to install it
-(about 10 minutes, do not switch off).</li>
+<strong>arco-unbound</strong>. Or <strong>System → Updates</strong> on
+the display, or <code>unbound</code> → <code>6</code>. Then restart the
+printer once; the display offers the restart. When the update brings a
+new display firmware, the display asks after the restart whether to
+install it (about 10 minutes, do not switch off).</li>
 <li><strong>Without a network, from a USB stick:</strong> download
 <code>Arco-Unbound-Update-&lt;version&gt;.zip</code> from the release.
 Unzip it onto a FAT32 stick, so that the folder
@@ -603,13 +604,15 @@ and power-cycle before the write starts</td>
 </tr>
 <tr>
 <td>Wi-Fi password right, still no network</td>
-<td><a href="TROUBLESHOOTING.html#wifi-wpa2">set the router to
-WPA2</a></td>
+<td>set the 2.4 GHz network in the router to <strong>WPA2
+(CCMP)</strong> instead of WPA2 + WPA3, then switch the printer off and
+on</td>
 </tr>
 <tr>
 <td>SSH: <code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td>
-<td>normal after an installation: <a
-href="TROUBLESHOOTING.html#ssh-host-key">remove the old key</a></td>
+<td>normal after an installation:
+<code>ssh-keygen -R &lt;printer-ip&gt;</code> on your PC, then log in
+again</td>
 </tr>
 <tr>
 <td>Klipper error after an update</td>

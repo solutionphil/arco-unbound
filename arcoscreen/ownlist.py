@@ -198,7 +198,7 @@ class ListMixin:
             if 0 <= i < len(self.lst_items):
                 self.spawn(self.list_pick(self.lst_items[i]))
         elif action == 'back':
-            self.panel.goto({'sensors': 'home', 'country': 'country', 'tz': 'country'}.get(self.lst_mode, 'home'))
+            self.panel.goto({'country': 'country', 'tz': 'country', 'updates': 'system'}.get(self.lst_mode, 'home'))
 
     def list_pages(self):
         return max(1, (len(self.lst_items) + LIST_ROWS - 1) // LIST_ROWS)
@@ -257,6 +257,8 @@ class ListMixin:
 
     def list_row(self, item):
         """(name, info) of one row"""
+        if self.lst_mode == 'updates':
+            return self.update_pick_row(item)
         if self.lst_mode == 'country':
             if item is None:
                 return self.msg('l_all'), self.msg('l_all_i')
@@ -331,6 +333,8 @@ class ListMixin:
             await self.history_open(item)
         elif self.lst_mode == 'macros':
             self.macro_ask(item)
+        elif self.lst_mode == 'updates':                        # opened by ownsystem.system_update
+            self.update_pick_tap(item)
         else:
             self.power_ask(item)
         if self.panel.current_page == 'confirm':

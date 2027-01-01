@@ -370,6 +370,11 @@ MSG = {   # key: (de, en, zh_hans, zh_hant, fr, es)
                     "Si l'écran reste noir, le prochain démarrage réinstalle son firmware.",
                     'La pantalla no respondió durante la carga.\rApaga y enciende la impresora y reintenta. Si la '
                     'pantalla sigue oscura, el próximo arranque reinstala su firmware sola.'),
+    # the list of updates from the network (ownsystem.update_pick_open): its title, and the row that installs
+    'l_updates': ('Updates auswählen', 'Choose updates', '选择更新', '選擇更新', 'Choisir les mises à jour',
+                  'Elegir actualizaciones'),
+    'upd_go': ('Installieren', 'Install', '安装', '安裝', 'Installer', 'Instalar'),
+    'upd_go_i': ('%d ausgewählt', '%d selected', '已选 %d 项', '已選 %d 項', '%d choisi(s)', '%d elegido(s)'),
     # Moonraker's update list on the display (ownsystem.system_update, U11, 2026-11-27): what an owner calls them
     'upn_kit': ('Unbound-Kit', 'Unbound kit', 'Unbound 套件', 'Unbound 套件', 'Kit Unbound', 'Kit Unbound'),
     'upn_web': ('Weboberfläche %s', 'Web interface %s', '网页界面 %s', '網頁介面 %s', 'Interface web %s',
@@ -416,6 +421,9 @@ MSG = {   # key: (de, en, zh_hans, zh_hant, fr, es)
                      '更新将在重启后生效。\r现在重启？', '更新將在重新啟動後生效。\r現在重新啟動？',
                      'La mise à jour prend effet au redémarrage.\rRedémarrer maintenant ?',
                      'La actualización se aplica al reiniciar.\r¿Reiniciar ahora?'),
+    # the kit was updated from Mainsail, the macro or SSH (ownsystem.kit_restart_notice); goes before up_reboot_b1
+    'up_kit_new': ('Arco Unbound %s ist installiert.', 'Arco Unbound %s is installed.', '已安装 Arco Unbound %s。',
+                   '已安裝 Arco Unbound %s。', 'Arco Unbound %s est installé.', 'Arco Unbound %s está instalado.'),
     # the restart after the host step did not happen: Moonraker refused it, or the owner said No (audit 2026-11-26)
     'up_reboot_fail_t': ('Neustart fehlgeschlagen', 'Restart failed', '重启失败', '重新啟動失敗',
                          'Échec du redémarrage', 'Error al reiniciar'),
@@ -1224,6 +1232,16 @@ class UpdateMixin:
         reason on the notice (the files on the stick stay as they are; System -> USB starts a new update)"""
         await self.update_call(uu.clear_pending)
         self.confirm(self.msg('up_lost_t'), why[:200], yes=False, worm=True)
+        self.confirm_back = 'system'
+
+    def update_reboot_ask(self, first=''):
+        """a kit that came over the network is installed: offer the restart. `first`: a line before the question"""
+        boot = ownsystem.boot_id()
+        if boot:
+            self.settings.set(REBOOT_DUE, boot)
+        body = self.msg('up_reboot_b1')
+        self.confirm(self.msg('up_reboot_t'), first + '\r' + body if first else body, action=self.update_reboot,
+                     worm='think', guard=self.update_free)
         self.confirm_back = 'system'
 
     async def update_reboot(self):

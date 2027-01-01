@@ -282,6 +282,19 @@ MSG = {   # key: (de, en, zh_hans, zh_hant, fr, es)
                     '请检查密码后重试。', '請檢查密碼後重試。',
                     'Vérifier le mot de passe et réessayer.',
                     'Revisar la contraseña y volver a intentarlo.'),
+    # joined the network, but the router gave no address (2027-01-01)
+    'wifi_noip_t': ('Keine Adresse vom Router', 'No address from the router', '路由器未分配地址', '路由器未分配位址',
+                    'Aucune adresse du routeur', 'El router no da dirección'),
+    'wifi_noip_b': ('Angemeldet bei %s, aber ohne Adresse.\rDrucker aus- und einschalten. Hilft das nicht: im Router '
+                    'WPA2 (CCMP) einstellen.',
+                    'Joined %s, but without an address.\rSwitch the printer off and on. If that does not help, set the '
+                    'router to WPA2 (CCMP).',
+                    '已加入 %s，但没有地址。\r请关闭打印机再开机。若仍无效，请将路由器设为 WPA2 (CCMP)。',
+                    '已加入 %s，但沒有位址。\r請關閉印表機再開機。若仍無效，請將路由器設為 WPA2 (CCMP)。',
+                    "Connecté à %s, mais sans adresse.\rÉteindre et rallumer l'imprimante. Sinon, régler le routeur sur "
+                    'WPA2 (CCMP).',
+                    'Unido a %s, pero sin dirección.\rApaga y enciende la impresora. Si no ayuda, pon el router en '
+                    'WPA2 (CCMP).'),
     'con_krst': ('Klipper neu starten', 'Restart Klipper', '重启 Klipper', '重新啟動 Klipper',
                  'Redémarrer Klipper', 'Reiniciar Klipper'),
     'con_frst': ('Firmware neu starten', 'Restart firmware', '重启固件', '重新啟動韌體',
@@ -360,6 +373,8 @@ MSG = {   # key: (de, en, zh_hans, zh_hant, fr, es)
     'sv_logo': ('UNBOUND', 'UNBOUND', 'UNBOUND', 'UNBOUND', 'UNBOUND', 'UNBOUND'),
     'sv_bounce': ('Springender Wurm', 'Bouncing worm', '弹跳书虫', '彈跳書蟲', 'Ver rebondissant', 'Gusano saltarín'),
     'nm_later': ('Später', 'Later', '稍后', '稍後', 'Plus tard', 'Más tarde'),
+    'w_chip_noip': ('Ohne Adresse: %s', 'No address: %s', '无地址：%s', '無位址：%s', 'Sans adresse : %s',
+                    'Sin dirección: %s'),
     'w_chip_off': ('Nicht verbunden', 'Not connected', '未连接', '未連線', 'Non connecté', 'Sin conexión'),
     's_sig': ('Signale', 'Signals', '提示音', '提示音', 'Signaux', 'Señales'),
     'con_hint': ('G-Code-Befehl eingeben, z. B. G28 oder HELP', 'Enter a G-code command, e.g. G28 or HELP',
@@ -2028,7 +2043,8 @@ class OwnScreen(ownbig.BigMixin, ownmachine.MachineMixin, ownlook.LookMixin, own
 
     # ------------------------------------------------------------------ status icons
     def render_status(self, force=False):
-        conn = self.wifi.connected_ssid is not None and not self.settings.get('privacy', False)
+        conn = (self.wifi.connected_ssid is not None and not self.wifi.no_address
+                and not self.settings.get('privacy', False))
         sig = next((n['signal'] for n in self.wifi.networks if n.get('active')), 100)
         wifi = self.icon('wifi_off' if not conn else ('wifi_1' if sig < 40 else 'wifi_2' if sig < 70 else 'wifi_3'))
         ams = self.icon('ams_on' if self.ams_usable() else 'ams_off')     # a silent AMS is off (2026-12-14)
@@ -2123,7 +2139,12 @@ class OwnScreen(ownbig.BigMixin, ownmachine.MachineMixin, ownlook.LookMixin, own
         ssid = self.wifi.connected_ssid
         latin = not self.lang.startswith('zh') and all(ord(c) < 128 for c in ssid or '')
         font, chars = self.WIFI_CHIP_FONT['lat' if latin else 'cjk']
-        if ssid:
+        if ssid and self.wifi.no_address:            # joined, and nothing reaches the printer: no green dot
+            room = chars - len(self.msg('w_chip_noip', ''))
+            if len(ssid) > room:
+                ssid = ssid[:max(3, room - 2)] + '..'
+            text, dot, edge = self.msg('w_chip_noip', ssid), col['muted'], col['card_line']
+        elif ssid:
             ip = self.wifi.ip or '-'
             room = chars - len(self.msg('w_chip', '', ip))
             if len(ssid) > room:
@@ -2237,6 +2258,8 @@ class OwnScreen(ownbig.BigMixin, ownmachine.MachineMixin, ownlook.LookMixin, own
             self.maint_reminder()
         if n % 12 == 4:                          # every minute until said: edits an update set aside
             self.kept_edits_notice()
+        if n % 12 == 6:                          # every minute: was the kit updated since the printer started?
+            self.kit_restart_notice()
         if n % 12 == 3 and getattr(self, 'mdns', None):   # every minute: avahi there? a new address?
             self.spawn(self.mdns.check())
         if n % 6 == 1:

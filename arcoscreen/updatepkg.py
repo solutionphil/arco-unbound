@@ -100,6 +100,15 @@ def satisfies(kind, have, constraint):
 
 # ---------- installierte Versionen erkennen (read-only) ----------
 
+def kit_version():
+    """the kit's VERSION file as it is on the disk now, None without one"""
+    try:
+        with open(os.path.join(UNBOUND_REPO, "VERSION")) as f:
+            return f.read().strip() or None
+    except OSError:
+        return None
+
+
 def detect_unbound():
     """the kit's own VERSION file (moves with every update, also from a stick); git describe only without one"""
     try:

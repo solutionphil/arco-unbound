@@ -318,6 +318,13 @@ class Flow(unittest.TestCase):
         panel.page_detected(own_hmi.PAGES['system'])
         s.handle('system:update')
         settle()
+        if len([1 for v in s.mr.version_info.values() if v.get('package_count') or v.get('remote_version')]) > 1:
+            panel.page_detected(own_hmi.PAGES['list'])           # more than one: the list (2027-01-01), all of them
+            for n in range(2, len(s.lst_items) + 1):
+                s.handle('list:row %d' % n)
+                settle()
+            s.handle('list:row 1')
+            settle()
         s.handle('confirm:yes')
         settle()
         return gates, lambda: s.panel.desired.get(('confirm', 't_body', 'txt')).replace('\\r', '\r')

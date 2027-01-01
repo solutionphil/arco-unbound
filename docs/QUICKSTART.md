@@ -179,7 +179,8 @@ After an OrcaSlicer update, check that an **UNBOUND** profile is still the selec
 ## 7. Later updates
 
 - **With a network:** in Mainsail or Fluidd, the macro **UNBOUND_UPDATE** or the update manager, entry
-  **arco-unbound**. Or `unbound` → `6`. Then restart the printer once. When the update brings a new display
+  **arco-unbound**. Or **System → Updates** on the display, or `unbound` → `6`. Then restart the printer once; the
+  display offers the restart. When the update brings a new display
   firmware, the display asks after the restart whether to install it (about 10 minutes, do not switch off).
 - **Without a network, from a USB stick:** download `Arco-Unbound-Update-<version>.zip` from the release.
   Unzip it onto a FAT32 stick, so that the folder `UNBOUND-UPDATE` is in the top level. Plug the stick in and
@@ -196,8 +197,8 @@ After an OrcaSlicer update, check that an **UNBOUND** profile is still the selec
 | Flash armed, but you changed your mind | `sudo sh install-unbound.sh` → cancel, or pull the stick and power-cycle before the write starts |
 | Display stays on the boot screen for > 30 min | power-cycle once; then `unbound` → `d` |
 | Printer moved, no network | use the Wi-Fi page on the display |
-| Wi-Fi password right, still no network | [set the router to WPA2](TROUBLESHOOTING.md#wifi-wpa2) |
-| SSH: `REMOTE HOST IDENTIFICATION HAS CHANGED` | normal after an installation: [remove the old key](TROUBLESHOOTING.md#ssh-host-key) |
+| Wi-Fi password right, still no network | set the 2.4 GHz network in the router to **WPA2 (CCMP)** instead of WPA2 + WPA3, then switch the printer off and on |
+| SSH: `REMOTE HOST IDENTIFICATION HAS CHANGED` | normal after an installation: `ssh-keygen -R <printer-ip>` on your PC, then log in again |
 | Klipper error after an update | `unbound` → `r` (emergency repair) |
 
 More: [README](../README.md) · flow diagrams: [INSTALL-FLOW.md](INSTALL-FLOW.md) · flasher details:

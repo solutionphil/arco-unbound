@@ -264,7 +264,7 @@ The display also counts the printing hours and reminds you to clean and lubricat
 | Macro | What for | What it does | Where to start it |
 |---|---|---|---|
 | `UNBOUND_UPDATE_CHECK` | Is there a new version? | Only looks | Button, display **System → Updates**, `unbound` → `6` |
-| `UNBOUND_UPDATE` | Install it | Updates the kit. Only when no print is active | The same |
+| `UNBOUND_UPDATE` | Install it | Updates the kit. Only when no print is active. Afterwards the display offers the restart | The same |
 | `UNBOUND_SCREEN_TEXTS` | Your own wording on the display | Dialog: write a template, or read your texts again. You edit `arcoscreen_texts.cfg`. Keep texts for keys short, a key does not grow: [Your own words](THEMES.md#texts) | Button |
 | `UNBOUND_THEME_PAINTER` | Your own colours on the display, in all three themes | Opens the Theme Painter as a popup in the browser. `THEME=unbound`, `graphite` or `flexit` opens it with that theme, `SET=…` behind it writes a ready colour set, `SHOW=1` switches the display to the theme. The sets and how it works: [Themes](THEMES.md#sets) | Button |
 | `UNBOUND_SCREEN_TEXTS_EXPORT`, `UNBOUND_SCREEN_TEXTS_RELOAD` | The two buttons of that dialog | Write the template, read the texts | The dialog |

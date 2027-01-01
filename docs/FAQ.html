@@ -303,17 +303,26 @@ place you got it from: take it from the project’s release page and
 compare the zip’s checksum with the one given there. Before it installs
 anything, the printer checks every file of the package against the
 checksums in the package’s own list; that catches a damaged stick or an
-interrupted copy, not a deliberate change. <strong>If you changed files
-of the kit</strong> in <code>~/arco-unbound</code>, the update manager
-of Mainsail and Fluidd and the update key of the display do not install
-the update. Use the macro <code>UNBOUND_UPDATE</code>,
-<code>unbound</code> → <code>6</code> or the stick instead: they set
-your edits aside first with <code>git stash</code> and keep them there,
-and the kit then runs without them; nothing is deleted, and the display
-says so once. Over SSH, <code>git -C ~/arco-unbound stash list</code>
-shows them and <code>git -C ~/arco-unbound stash pop</code> puts the
-newest back (remove one you no longer need with
-<code>stash drop</code>).</p>
+interrupted copy, not a deliberate change. On the display it is
+<strong>System → Updates</strong>. With more than one update on offer it
+shows a list: tap the parts you want, then <strong>Install</strong> in
+the first row. Only the kit is chosen to begin with, so Klipper is
+updated only when you choose it. <strong>After a kit update, restart the
+printer once.</strong> The display asks for it, also when the update was
+started in the browser or over SSH: a minute or two later, and never
+during a print. If you choose not to restart, its System page keeps
+showing <em>restart pending</em>. The list and the question are new in
+1.2.13; the question appears from the first update after 1.2.13 on.
+<strong>If you changed files of the kit</strong> in
+<code>~/arco-unbound</code>, the update manager of Mainsail and Fluidd
+and the update key of the display do not install the update. Use the
+macro <code>UNBOUND_UPDATE</code>, <code>unbound</code> → <code>6</code>
+or the stick instead: they set your edits aside first with
+<code>git stash</code> and keep them there, and the kit then runs
+without them; nothing is deleted, and the display says so once. Over
+SSH, <code>git -C ~/arco-unbound stash list</code> shows them and
+<code>git -C ~/arco-unbound stash pop</code> puts the newest back
+(remove one you no longer need with <code>stash drop</code>).</p>
 <p><a id="safety-values"></a></p>
 <p><strong>Why did an update change my
 <code>printer.cfg</code>?</strong> <code>printer.cfg</code> is yours,

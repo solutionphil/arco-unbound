@@ -108,8 +108,14 @@ class OwnWifi(wifimod.Wifi):
         log.info('connecting to %r', net['ssid'])            # never log the password
         ok = await self._wpa_connect(net.get('raw') or net['ssid'], password)   # the real bytes (2026-12-14)
         if ok:
-            await self.refresh_status()
+            there = await self.wait_address()
             await self.scan()
+            if not there:
+                # "Connected" was shown here while nothing on the network reached the printer (first report from the
+                # field, 2026-12-28: a router with WPA2 + WPA3)
+                log.warning('wifi: joined %r, but no address after %d s', net['ssid'], wifimod.ADDRESS_TIMEOUT)
+                s.confirm(s.msg('wifi_noip_t'), s.msg('wifi_noip_b', net['ssid']), yes=False, worm=True)
+                return ok
             s.confirm(s.msg('wifi_ok_t'), '%s\r%s' % (net['ssid'], self.ip or ''), buttons=False)
             await self.sleep(2)
             self.panel.goto('wifi')

@@ -30,6 +30,14 @@ def UPDATE_ORDER(name):
     return ({'system': 0, 'klipper': 2, 'moonraker': 3}.get(name, 1), name.lower())
 
 
+UPDATE_LINES = 6                       # lines of the list in the question before an update
+
+
+def is_kit(name):
+    """Moonraker's name of the kit's repository, as system_info finds it"""
+    return 'arco' in name.lower()
+
+
 CONSOLE_LINES, CONSOLE_COLS = 8, 52
 # the name of the kit's own display firmware and of the one in its update packages (arco-unbound-display-<v>.tft);
 # "arco" alone also matches the factory firmware the way back to the factory system asks owners to put on a stick
@@ -329,27 +337,71 @@ class SystemMixin:
         except Exception as e:
             self.confirm(self.msg('upd_fail_t'), str(e)[:200], yes=False, worm=True)
             return
-        avail, names = [], []
+        avail = []                                   # (Moonraker's name, its line in the question, old, new)
         for name, info in sorted(vi.items(), key=lambda kv: UPDATE_ORDER(kv[0])):
             if name == 'system':
                 if info.get('package_count'):
-                    avail.append(self.update_list_fit(self.msg('upn_sys', info['package_count'])))
-                    names.append(name)
+                    avail.append((name, self.update_list_fit(self.msg('upn_sys', info['package_count'])),
+                                  '', str(info['package_count'])))
             elif info.get('remote_version') and info.get('version') != info.get('remote_version'):
-                avail.append(self.update_list_line(name, info.get('version'), info.get('remote_version')))
-                names.append(name)
+                old, new = info.get('version'), info.get('remote_version')
+                avail.append((name, self.update_list_line(name, old, new), str(old), str(new)))
         if not avail:
             self.confirm(self.msg('upd_none_t'), self.msg('upd_none_b'), yes=False)
+        elif len(avail) == 1:
+            self.update_list_ask(avail)
+        else:
+            self.update_pick_open(avail)
+
+    def update_list_ask(self, avail):
+        """the question before the run: every part by name, then how many more there are"""
+        lines = [a[1] for a in avail]
+        if len(lines) > UPDATE_LINES:
+            lines = lines[:UPDATE_LINES - 1] + ['… +%d' % (len(lines) - UPDATE_LINES + 1)]
+        names = [a[0] for a in avail]
+        self.confirm(self.msg('upd_list_t', len(avail)), '\r'.join(lines), action=lambda: self.run_update(names),
+                     guard=self.update_free)
+
+    # ------------------------------------------------------------------ which updates
+    # (2027-01-01) The key installed everything on offer, so a new Klipper came along with a kit update nobody had
+    # meant it for. With more than one part the list page opens: "Install" in the first row, below it the parts,
+    # chosen by a tap. Chosen to begin with is the kit alone; without a kit update nothing.
+    def update_pick_open(self, avail):
+        avail = sorted(avail, key=lambda a: not is_kit(a[0]))            # the kit first, the rest in Moonraker's order
+        self.upd_chosen = {a[0] for a in avail if is_kit(a[0])}
+        self.lst_mode, self.lst_page, self.lst_items, self.lst_note = 'updates', 0, [None] + avail, ''
+        self.panel.goto('list')
+        self.render_list()
+
+    def update_pick_row(self, item):
+        """(name, info) of one row of the list; None: the row that installs"""
+        if item is None:
+            return self.msg('upd_go'), self.msg('upd_go_i', len(self.upd_chosen))
+        name, _, old, new = item
+        mark = '● ' if name in self.upd_chosen else '   '
+        info = self.msg('upd_list_t', int(new)) if name == 'system' else '%s\r→ %s' % (
+            DESCRIBE_HASH.sub('', old), DESCRIBE_HASH.sub('', new))
+        return mark + self.update_label(name), info
+
+    def update_pick_tap(self, item):
+        if item is not None:
+            self.upd_chosen ^= {item[0]}
+            self.render_list()
             return
-        self.confirm(self.msg('upd_list_t', len(avail)), '\r'.join(avail[:6]),
-                     action=lambda: self.run_update(names))
+        if not self.update_free():
+            return
+        chosen = [a for a in self.lst_items if a and a[0] in self.upd_chosen]
+        if chosen:
+            self.update_list_ask(sorted(chosen, key=lambda a: UPDATE_ORDER(a[0])))
+        else:
+            self.confirm(self.msg('up_none_t'), self.msg('up_none_b'), yes=False, worm='idea')
 
     def update_label(self, name):
         """Moonraker's name of an updatable part -> what an owner calls it (U11, 2026-11-27); others stay as named"""
         low = name.lower()
         if low == 'system':
             return self.msg('upn_sys_n')
-        if 'arco' in low:                            # the kit's repository, as system_info finds it
+        if is_kit(name):
             return self.msg('upn_kit')
         if low in NAMED:
             return NAMED[low]
@@ -383,6 +435,7 @@ class SystemMixin:
             return
         self.upd_prog = prog = {'names': names, 'x': 1, 'step': 0.0, 'pct': 0}
         self.confirm(self.msg('upd_run_t'), self.update_progress_text(), buttons=False, worm=True)
+        self.confirm_back = 'system'                 # not the list of updates: it is out of date now
         try:
             for i, name in enumerate(names):
                 prog['x'], prog['step'] = i + 1, 0.0
@@ -395,10 +448,50 @@ class SystemMixin:
                         raise
                     log.info('moonraker update: %s, but it came back updated', e)
             self.upd_prog = None
-            self.confirm(self.msg('upd_done_t'), self.msg('upd_done_b'), yes=False)
+            if any(map(is_kit, names)):              # the restart puts it to work, the display's part too
+                self.update_reboot_ask()
+            else:
+                self.confirm(self.msg('upd_done_t'), self.msg('upd_done_b'), yes=False)
         except Exception as e:
             self.upd_prog = None
             self.confirm(self.msg('upd_fail_t'), str(e)[:200], yes=False, worm=True)
+
+    # ------------------------------------------------------------------ the kit was updated from somewhere else
+    # (2027-01-01) An update from Mainsail, Fluidd, the macro or SSH restarts Klipper, but the display program and what
+    # needs root go on as before until the printer is switched off and on, and nobody said so at the printer. The kit's
+    # VERSION at the first look of this boot is kept with the boot's id, so a restart of the display program alone
+    # changes nothing. Another VERSION on the disk: one question per boot, and after it the System page says
+    # "restart pending" (REBOOT_DUE in update.py, which an update from the stick sets with its own question).
+    KIT_BOOT = 'kit_boot'                    # settings: [boot id, VERSION]
+    KIT_AFTER_WAIT = 10                      # looks (minutes) to wait for an after-update that has not finished
+
+    def kit_restart_notice(self):
+        """asked every minute; True when the question was put"""
+        boot, now = boot_id(), updatepkg.kit_version()
+        if not boot or not now:
+            return False
+        seen = self.settings.get(self.KIT_BOOT)
+        if not isinstance(seen, list) or len(seen) != 2 or seen[0] != boot:
+            self.settings.set(self.KIT_BOOT, [boot, now])
+            return False
+        if now == seen[1]:
+            self.kit_looks = 0
+            return False
+        # never at the first look: the files are there before the update is through
+        self.kit_looks = getattr(self, 'kit_looks', 0) + 1
+        if self.kit_looks < 2 or (updatepkg.detect_after_pending() and self.kit_looks < self.KIT_AFTER_WAIT):
+            return False
+        if self.update_reboot_due():
+            return False
+        quiet = (self.printer_idle and not self.saver and not self.pending and not self.pending_no
+                 and not getattr(self, 'fw_notice_on', False) and not getattr(self, 'upd_prog', None)
+                 and not getattr(self, 'up_run', None) and not self.mcu_flash_running()
+                 and self.panel.current_page in ('home', 'settings', 'system'))
+        if not quiet:
+            return False
+        log.info('the kit changed from %s to %s in this boot: offering the restart', seen[1], now)
+        self.update_reboot_ask(self.msg('up_kit_new', now))
+        return True
 
     async def moonraker_back(self):
         """after Moonraker's own update: True once it answers again with its new version"""

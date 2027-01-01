@@ -155,7 +155,8 @@ When the panel does not report an Unbound version, Mainsail and Fluidd show the 
 <a id="wifi-wpa2"></a>
 
 **The printer does not join the Wi-Fi although the password is right**
-Or it says *connected*, but `unbound.local` and the IP address do not answer, or the Wi-Fi is gone after a restart.
+Or the display says *No address from the router*, or `unbound.local` and the IP address do not answer, or the Wi-Fi is
+gone after a restart. (Before 1.2.13 the display said *connected* even without an address.)
 Look at the encryption your router uses. With **WPA2 + WPA3** mixed, one owner's printer did not get onto the
 network, and **WPA2 (CCMP)** alone solved it. Other routers work with the mixed setting, so change it only when you
 have this problem.

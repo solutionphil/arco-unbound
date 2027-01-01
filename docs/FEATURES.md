@@ -309,6 +309,10 @@ The web interface asks for no login, so the printer belongs in your own home net
   <img src="../assets/features/mcuflash.png" alt="Flashing the three MCUs from the display" width="400">
 </p>
 
+- **Choose what is updated:** the update key of the display lists the kit, Klipper, Moonraker and the rest. Only the kit
+  is chosen to begin with. *(new in 1.2.13)*
+- **Restart offered:** after a kit update started in the browser or over SSH, the display offers the restart that puts it
+  to work, never during a print. *(new in 1.2.13)*
 - **Update with or without a network:** in the update manager of Mainsail and Fluidd, or from a USB stick on the
   display. Kit and display firmware are installed one after the other.
 - **Boards flashed with a guide on the display:** main board, toolhead and host. Needed once when you come from the
