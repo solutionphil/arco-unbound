@@ -231,7 +231,7 @@ The object is there on every printer with the kit's `printer.cfg`, also **withou
 | Field | Type | Meaning |
 |---|---|---|
 | `stage` | text | `motion`: filament commands work (the kit's setting). `status`: the driver only reads |
-| `port` | text | Device the driver uses |
+| `port` | text | Device the driver uses: `dev_port` from the configuration, or the port the AMS was found on |
 | `connected` | bool | The port of the AMS is open. An AMS that is switched off with its cable plugged in still counts |
 | `responsive` | bool | The AMS answers. False after about three questions without an answer (16 s with the kit's setting) |
 | `port_released`, `release_left` | bool, int | Port lent to another program, and the seconds left |

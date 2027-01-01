@@ -620,6 +620,20 @@ Fluidd.</p>
 <p><strong>“The end of this file is missing”.</strong> The upload or the
 export broke off. Slice or upload the file again.</p>
 <h2 id="during-a-print-with-the-ams">During a print with the AMS</h2>
+<p><strong>A multicolour print asks for manual filament changes although
+an AMS is there</strong> The printer did not see the AMS when the print
+started. Cancel the print: without the AMS nothing feeds the filament,
+and the print may run empty. Then look at the AMS page on the display.
+If it shows no slots, check that the AMS is switched on and its USB
+cable is in.</p>
+<p>Other USB devices with a serial port, such as a probe or a sensor
+board, can take the number the AMS usually has
+(<code>/dev/ttyACM1</code>). The printer then looks for the AMS by its
+USB name and says so in the console:
+<code>the AMS is on …, not on …</code>. This works with one AMS
+connected. With two units, or when it is still not found, switch the
+printer off, unplug the other USB devices and try again with the AMS
+alone.</p>
 <p><strong>A spool ran out or the filament broke, and the print
 paused</strong> The display names the slot. Put a new spool into
 <strong>that same slot</strong>, then tap <strong>Resume</strong>. When

@@ -296,6 +296,16 @@ The dialog says why:
 
 ## During a print with the AMS
 
+**A multicolour print asks for manual filament changes although an AMS is there**
+The printer did not see the AMS when the print started. Cancel the print: without the AMS nothing feeds the
+filament, and the print may run empty. Then look at the AMS page on the display. If it shows no slots, check that
+the AMS is switched on and its USB cable is in.
+
+Other USB devices with a serial port, such as a probe or a sensor board, can take the number the AMS usually has
+(`/dev/ttyACM1`). The printer then looks for the AMS by its USB name and says so in the console: `the AMS is on …,
+not on …`. This works with one AMS connected. With two units, or when it is still not found, switch the printer
+off, unplug the other USB devices and try again with the AMS alone.
+
 **A spool ran out or the filament broke, and the print paused**
 The display names the slot. Put a new spool into **that same slot**, then tap **Resume**. When the toolhead
 is empty, the printer first feeds the slot again: it heats the nozzle, feeds the filament to the head, purges

@@ -17,7 +17,8 @@
 # UNBOUND_AMS_CUT); without it every sequence that cuts refuses.
 #
 #   [arco_ams]
-#   dev_port: /dev/ttyACM1          # the usual keys, so an existing section copies over
+#   dev_port: /dev/ttyACM1          # the usual keys, so an existing section copies over. Not there, or no AMS
+#                                   #      answers on it: the AMS is found by its USB name (link.find_ams)
 #   fila_sensor_pin: MKS_THR:PA2
 #   fila_exist_value: 0.476252      # NB: high = EMPTY; threshold = midpoint
 #   fila_empty_value: 0.249695
@@ -194,6 +195,11 @@ class ArcoAms(object):
         self.mode_pending = None          # the work-mode token (MC / MA) the AMS did not take at the print start
         self.links = [link_factory(self.reactor, p, unit=i, on_report=self._on_report, on_state=self._on_link)
                       for i, p in enumerate(ports)]
+        # (2027-01-01) The AMS was looked for on dev_port only. Another USB device with a serial port moves it to the
+        # next ttyACM number, and the printer had no AMS. Not with a second unit: both carry the same name, and which
+        # one is unit 1 would be a guess. Not for a dev_port that names one device (/dev/serial/by-id/...).
+        if len(ports) == 1 and ports[0].startswith('/dev/ttyACM'):
+            self.links[0].find = link.find_ams
 
         # toolhead filament sensor (optional)
         self.sensor = None
@@ -929,6 +935,9 @@ class ArcoAms(object):
         unit.on_report(report, eventtime)
         if first and report['type'] in ('version', 'status'):
             self.gcode.respond_raw('+AMSCONNECT:%d' % ln.unit)
+            if ln.device != ln.path:
+                self.gcode.respond_info('arco_ams: the AMS is on %s, not on %s (dev_port) - it is used from '
+                                        'there' % (ln.device, ln.path))
         if report['type'] == 'reply':
             log.info('arco_ams: unit %d reply %s', ln.unit + 1, report['raw'])   # survives a restart in klippy.log
         elif report['type'] == 'status' and not self.motion.busy:
@@ -1866,7 +1875,7 @@ class ArcoAms(object):
         st = u.status
         return {
             'stage': self.stage,
-            'port': self.links[0].path,
+            'port': self.links[0].device,            # where the AMS is: dev_port, or the port it was found on
             'port_released': self.released,
             # whole seconds, and the sensor value in steps of 0.01 (2026-11-27): as raw floats the two counters and
             # the sensor's noise changed this status on every poll, and every web client got a diff four times a second

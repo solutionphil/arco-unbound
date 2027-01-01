@@ -11,6 +11,7 @@
 # USB re-plug and closing all happen from a reactor timer as well -- re-initialising the port and dwelling
 # inside the G-code command would stall the print and bump the print surface.
 import errno
+import glob
 import logging
 import os
 
@@ -30,6 +31,23 @@ OPEN_ERRORS = (OSError, IOError, ValueError) + TERMIOS_ERRORS
 log = logging.getLogger('arco_ams')
 
 BAUD = 19200
+
+# The name udev gives the USB port of the AMS, whatever ttyACM number the kernel has handed out (the main board's
+# port is called usb-Klipper_...). scripts/ams-update.py finds the AMS by the same name.
+AMS_BY_ID = '/dev/serial/by-id/*STM32_Virtual_ComPort*'
+
+
+def find_ams(skip=None, pattern=AMS_BY_ID):
+    """
+    (2027-01-01) The port of the one device that carries the AMS's USB name, as /dev/ttyACM<n>. ttyACM numbers go by
+    the order the devices show up in: another USB device with a serial port (a probe, a sensor board) that is there
+    first moves the AMS to the next number. None without such a device, or with more than one: nothing is guessed.
+    skip: a port that does not count.
+    """
+    skip = os.path.realpath(skip) if skip else None
+    found = set(os.path.realpath(p) for p in glob.glob(pattern))
+    found.discard(skip)
+    return found.pop() if len(found) == 1 else None
 
 
 class PosixPort(object):
@@ -73,13 +91,19 @@ class SerialLink(object):
       on_state(link, is_open, reason)      port opened / closed
     """
     RETRY = 2.0          # seconds between "is the device there?" checks
+    SILENT = 12.0        # seconds without one AMS report on an open port before the AMS is looked for elsewhere
     IDLE = 0.05          # quiet time that ends an unterminated line (frames.StreamParser.flush_idle)
     READ_SIZE = 4096
 
     def __init__(self, reactor, path, unit=0, baud=BAUD, on_report=None, on_state=None,
                  opener=PosixPort, exists=os.path.exists):
         self.reactor = reactor
-        self.path = path
+        self.path = path                # the port the config names
+        self.device = path              # the port opened last: another one when `find` found the AMS there
+        self.find = None                # find_ams, or None: only ever the configured port (arco_ams sets it)
+        self.found = False              # the AMS has answered on a port `find` gave
+        self.heard = False              # the AMS has answered since the port opened
+        self.opened_at = 0.
         self.unit = unit
         self.baud = baud
         self.on_report = on_report
@@ -116,26 +140,53 @@ class SerialLink(object):
     def _tick(self, eventtime):
         if not self.enabled:
             return self.reactor.NEVER
-        if self.port is None and self.exists(self.path):
-            self._open()
-        elif self.port is not None and not self.exists(self.path):
+        if self.port is not None and not self.exists(self.device):
             self.close('device gone')
+        elif self.port is not None:
+            self._look_elsewhere(eventtime)
+        elif self.found:
+            # it has answered under its USB name before: back to wherever that name is now. Not to the configured
+            # port, where some other device is.
+            device = self.find()
+            if device:
+                self._open(device)
+        elif not (self.exists(self.path) and self._open()) and self.find is not None:
+            device = self.find(self.path)    # no such port, or it is taken (the main board's is, by Klipper)
+            if device:
+                self._open(device)
         return eventtime + self.RETRY
 
-    def _open(self):
+    def _look_elsewhere(self, eventtime):
+        """
+        The configured port is open and no AMS has answered there: another device has its number. Then the port with
+        the AMS's USB name, if there is exactly one. A port where the AMS has answered is never left, and from the
+        found port there is no way back while it is there, so the two do not alternate.
+        """
+        if self.find is None or self.heard or self.device != self.path or eventtime - self.opened_at < self.SILENT:
+            return
+        device = self.find(self.path)
+        if device:
+            self.close('no AMS answers there, trying %s' % device)
+            self._open(device)
+
+    def _open(self, device=None):
+        device = device or self.path
         try:
-            self.port = self.opener(self.path, self.baud)
+            self.port = self.opener(device, self.baud)
         except OPEN_ERRORS as e:
             self.open_errors += 1
             if self.open_errors in (1, 10) or self.open_errors % 100 == 0:
-                log.warning('arco_ams: cannot open %s: %s', self.path, e)
+                log.warning('arco_ams: cannot open %s: %s', device, e)
             self.port = None
             return False
         self.open_errors = 0
+        self.device = device
+        self.heard = False
+        self.opened_at = self.reactor.monotonic()
         self.parser.reset()
         self.pending.clear()
         self.fd_handle = self.reactor.register_fd(self.port.fileno(), self._readable)
-        log.info('arco_ams: %s open (unit %d)', self.path, self.unit + 1)
+        log.info('arco_ams: %s open (unit %d)', self.device, self.unit + 1)
         if self.on_state:
             self.on_state(self, True, 'open')
         return True
@@ -154,7 +205,7 @@ class SerialLink(object):
         self.pending.clear()
         self.reactor.update_timer(self._flush_timer, self.reactor.NEVER)
         self.reactor.update_timer(self._idle_timer, self.reactor.NEVER)
-        log.info('arco_ams: %s closed (%s)', self.path, reason)
+        log.info('arco_ams: %s closed (%s)', self.device, reason)
         if self.on_state:
             self.on_state(self, False, reason)
 
@@ -186,6 +237,9 @@ class SerialLink(object):
     def _deliver(self, reports, eventtime):
         for report in reports:
             report['unit'] = self.unit + 1
+            if report['type'] in ('version', 'status'):
+                self.heard = True
+                self.found = self.device != self.path
             if self.on_report:
                 self.on_report(self, report, eventtime)
 
@@ -217,5 +271,5 @@ class SerialLink(object):
         return self.reactor.NEVER
 
     def stats(self):
-        return {'path': self.path, 'open': self.is_open, 'rx': self.rx_bytes, 'tx': self.tx_bytes,
+        return {'path': self.device, 'open': self.is_open, 'rx': self.rx_bytes, 'tx': self.tx_bytes,
                 'dropped': self.parser.dropped, 'pending': len(self.pending)}
