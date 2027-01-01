@@ -184,8 +184,20 @@ class WifiMixin:
                 time.tzset()
 
     async def wifi_list(self, rescan=False):
-        await self.wifi.refresh_status()
-        self.render_wifi_chip()
-        await self.wifi.scan(rescan=False)              # the cached results first, at once
-        await self.wifi.scan(rescan=True)               # then a fresh scan (2026-11-09: the cache often
-        #                                                 holds only the own network, Rescan was needed)
+        busy = getattr(self, 'wifi_scans', 0)
+        if rescan and busy:                             # a second tap on Rescan: the scan is on its way
+            return
+        self.wifi_scans = busy + 1
+        # the scan takes some seconds, and the key seemed dead until the list changed (2027-01-02)
+        self.panel.set('wifi.b_scan.txt', self.msg('w_scanning'))
+        try:
+            await self.wifi.refresh_status()
+            self.render_wifi_chip()
+            await self.wifi.scan(rescan=False)          # the cached results first, at once
+            await self.wifi.scan(rescan=True)           # then a fresh scan (2026-11-09: the cache often
+            #                                             holds only the own network, Rescan was needed)
+        finally:
+            self.wifi_scans -= 1
+            if not self.wifi_scans:
+                self.panel.set('wifi.b_scan.txt', self.msg('w_scan'))
+                self.panel.forget('wifi.b_scan.txt')    # not held: the page sets its own word on every entry

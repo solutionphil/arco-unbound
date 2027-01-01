@@ -262,6 +262,7 @@ MSG = {   # key: (de, en, zh_hans, zh_hant, fr, es)
                          '完成目前動作後暫停', 'Pause après ce mouvement', 'Pausa tras este movimiento'),
     'pr_busy_b': ('Schon unterwegs – bitte warten.', 'Already on its way - please wait.', '正在执行，请稍候。',
                   '正在執行，請稍候。', 'Déjà en cours – veuillez patienter.', 'Ya está en marcha: espera, por favor.'),
+    'j_starting': ('Startet …', 'Starting …', '启动...', '啟動...', 'Démarrage …', 'Iniciando …'),
     'home_print': ('Drucken', 'Print', '打印', '列印', 'Imprimer', 'Imprimir'),
     'fin_complete': ('Druck fertig', 'Print finished', '打印完成', '列印完成', 'Impression terminée', 'Impresión lista'),
     'fin_cancelled': ('Druck abgebrochen', 'Print cancelled', '打印已取消', '列印已取消',
@@ -1249,6 +1250,7 @@ class PrintMixin(object):
             self.confirm_back = 'job'
             return
         self.job_starting = True
+        self.job_start_label(True)
         mapped = False
         try:
             # with the object but no AMS connected only RESET=1 goes out: it clears a map left from before and talks
@@ -1281,7 +1283,21 @@ class PrintMixin(object):
             return
         finally:
             self.job_starting = False
+            if time.monotonic() < getattr(self, 'job_start_hold', 0.0):    # started: the page of the print comes next
+                self.panel.forget('job.b_jstart.txt')
+                asyncio.get_event_loop().call_later(START_HOLD, self.job_start_label)
+            else:
+                self.job_start_label()
         self.files.selected = set()
+
+    def job_start_label(self, busy=False):
+        """the Start key says "Starting" while Klipper reads and checks the file: some seconds for a large one, and the
+        key seemed dead (2027-01-02). Not held beyond that: on its next entry the page shows its own word"""
+        if not busy and getattr(self, 'job_starting', False):
+            return                                                # the late call of an earlier start
+        self.panel.set('job.b_jstart.txt', PAUSE_LABEL + self.msg('j_starting' if busy else 'home_print'))
+        if not busy:
+            self.panel.forget('job.b_jstart.txt')
 
     # ------------------------------------------------------------------ tune
     def render_tune(self):

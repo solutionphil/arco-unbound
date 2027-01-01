@@ -127,6 +127,7 @@ AUTO_FONTS = dict(
      (('console', 'b_krst'), LABEL_22), (('console', 'b_frst'), LABEL_22), (('mcuhelp', 't_title'), TITLE_24),
      (('mcuhelp', 'b_no'), TITLE_24), (('mcuhelp', 'b_yes'), TITLE_24),
      (('confirm', 'b_no'), TITLE_24), (('confirm', 'b_yes'), TITLE_24),    # font 14 holds no Chinese (2026-11-26)
+     (('job', 'b_jstart'), TITLE_24), (('wifi', 'b_scan'), LABEL_22),      # as their page sets them
      (('filament', 'b_fext'), TITLE_24), (('ams', 'b_fil'), LABEL_22)] +
     [(('job', 'b_m%d' % i), LABEL_22) for i in range(1, 5)] +
     [(('system', 't_v%d' % i), (1, 4)) for i in range(1, 6)] +
@@ -136,6 +137,7 @@ AUTO_FONTS = dict(
 CLICK_MS = 20                       # key click (variant B of the 2026-11-09 test); settings 'click_ms' overrides
 ACT_HOST = 2                        # boot.va_act: 1 = panel's own factory-reset confirm, 2 = host confirm
 FONT_BIG, FONT_SMALL = 15, 14       # lat_b32 / lat_b24 (Latin, digits, °): host-drawn choice buttons
+YES_NOTE = 1.0                      # s: an action still running this long after its "Yes" gets "One moment" (yes_note)
 CONFIRM_LEFT = 1.0                  # s: the confirm page left without an answer this long -> its question is over
 CHOICE_REDRAW = 0.4                 # s: the choice buttons are drawn again after the page change
 PROG_CLOSE = 1.5                    # s "Done." stays up before the progress page closes by itself (2026-11-16)
@@ -393,6 +395,9 @@ MSG = {   # key: (de, en, zh_hans, zh_hant, fr, es)
     # two lines: progress, then the time left (2026-11-09; saver t_info is 72 high)
     'saver_print': ('Druck %d %%\rnoch %s', 'Printing %d %%\r%s left', '打印中 %d %%\r剩余 %s',
                     '列印中 %d %%\r剩餘 %s', 'Impression %d %%\rreste %s', 'Imprimiendo %d %%\rfaltan %s'),
+    'w_scan': ('Neu suchen', 'Rescan', '重新扫描', '重新掃描', 'Scanner', 'Buscar'),      # the page's own word
+    'w_scanning': ('Sucht …', 'Scanning …', '扫描...', '掃描...', 'Recherche …', 'Buscando …'),
+    'cf_wait': ('Einen Moment …', 'One moment …', '请稍候 …', '請稍候 …', 'Un instant …', 'Un momento …'),
     'cf_yes': ('Bestätigen', 'Confirm', '确认', '確認',
                'Valider', 'Aceptar'),             # the confirm page's own button words
     'cf_no': ('Abbrechen', 'Cancel', '取消', '取消', 'Annuler', 'Cancelar'),
@@ -1060,6 +1065,34 @@ class OwnScreen(ownbig.BigMixin, ownmachine.MachineMixin, ownlook.LookMixin, own
                 # the maintenance reminder: dropped without its snooze, it was due and not put off a minute later
                 # and came back with its beep every minute (review 2026-11-27)
                 no()
+
+    async def yes_run(self, act):
+        """the action of a "Yes". Most show a page or a notice of their own at once; one that waits (cancelling a print,
+        the privacy mode) left the question standing as if the tap had been lost (2027-01-02)"""
+        seq = getattr(self, 'confirm_seq', 0)
+        timer = asyncio.get_event_loop().call_later(YES_NOTE, self.yes_note, seq)
+        try:
+            await act()
+        finally:
+            timer.cancel()
+            # over without a page of its own: the note must not stay
+            if (getattr(self, 'yes_noted', None) == seq == getattr(self, 'confirm_seq', 0)
+                    and self.panel.current_page == 'confirm'):
+                self.panel.goto(self.confirm_back)
+
+    def yes_note(self, seq):
+        """the answered question turns into "One moment": same title, same confirm_seq (the action may compare it), and
+        "Close" in place of "No" -- the action goes on without the page"""
+        if getattr(self, 'confirm_seq', 0) != seq or self.panel.current_page != 'confirm':
+            return
+        self.yes_noted = seq
+        self.pending_no = None                         # "Close" is no No any more: the action runs
+        self.confirm_opt = None
+        self.render_confirm_opt()
+        self.panel.set('confirm.t_body.txt', self.msg('cf_wait'))
+        self.panel.set('confirm.b_no.txt', self.msg('pr_close'))
+        self.panel.vis('confirm', 'b_yes', False)
+        self.cover_confirm_buttons()
 
     def guard_passes(self):
         """the answer to a question came: is what it was asked under still true (confirm's guard=)? True = run it"""
@@ -1937,7 +1970,12 @@ class OwnScreen(ownbig.BigMixin, ownmachine.MachineMixin, ownlook.LookMixin, own
             self.panel.drop('confirm')
             act, self.pending = self.pending, None
             if act and self.guard_passes():
-                self.spawn(act())
+                self.spawn(self.yes_run(act))
+            elif not act and not getattr(self, 'confirm_seq', 0):
+                # (2027-01-02) a question from before this program started: what it asked about is gone, and "Yes" did
+                # nothing at all. Never for a question of this run -- there it is the second tap on "Yes"
+                log.info('confirm: Yes to a question from before the start of this program -- back')
+                self.panel.goto(self.confirm_back)
         elif key == 'confirm:no':
             self.panel.drop('confirm')
             self.pending = None
