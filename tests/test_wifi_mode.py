@@ -182,6 +182,7 @@ esac''' % v)
     # ---- the check at boot
     def test_connected_nothing_is_touched(self):
         self.assertEqual(self.run_it('boot'), 0)
+        self.assertEqual(self.out, 'arco-wifi-mode: connected, handshake by: service\n')   # no log file yet: no complaint
         self.assertEqual((self.reloads(), self.now(), self.stored()), (0, 'service', 'service'))
         self.assertIn('connected, handshake by: service', read(self.logf))
 

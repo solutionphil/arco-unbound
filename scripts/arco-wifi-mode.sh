@@ -87,6 +87,7 @@ say(){
   { printf '%s  %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >> "$LOG"; } 2>/dev/null || true
 }
 trim_log(){
+  [ -f "$LOG" ] || return 0
   [ "$(wc -l < "$LOG" 2>/dev/null || echo 0)" -gt 400 ] || return 0
   tail -n 200 "$LOG" > "$LOG.new" 2>/dev/null && mv -f "$LOG.new" "$LOG"
 }
