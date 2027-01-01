@@ -6,7 +6,7 @@ What Arco Unbound brings to the **Phrozen Arco**, compared with the system the p
 install it is in the [Manual](MANUAL.md) and, in short, in the [Quickstart](QUICKSTART.md); how to set things is in the [FAQ](FAQ.md).
 
 > The pictures show the pages of the Arco Unbound display, drawn on a PC from the display's own page code, with
-> example values. They are not photos of a printer. The guide describes kit **1.2.13** with display firmware **0.7.9**.
+> example values. They are not photos of a printer. The guide describes kit **1.2.14** with display firmware **0.7.9**.
 
 > 🛑 **Do not install KAOS.** It is currently no longer supported and must not be installed on Arco Unbound: it is
 > incompatible with the new scripts and the new software.

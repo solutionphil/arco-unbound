@@ -6,7 +6,7 @@ For developers who want to run their own display program on a printer with Arco 
 panel, another layout on that panel, or a second screen, a phone or a computer in the network. It says what talks to
 what, which data you can read, which commands you can send, and which rules keep the printer safe.
 
-> The document describes kit **1.2.13**. There is no promise yet that any of it stays the same in later versions, see
+> The document describes kit **1.2.14**. There is no promise yet that any of it stays the same in later versions, see
 > [Stability](#stability).
 
 > 🛑 **Do not install KAOS.** It is currently no longer supported and must not be installed on Arco Unbound: it is
@@ -650,7 +650,7 @@ it.
 
 ```python
 #!/usr/bin/env python3
-"""ams_example.py - show the AMS slots, load one after a check (Arco Unbound 1.2.13)"""
+"""ams_example.py - show the AMS slots, load one after a check (Arco Unbound 1.2.14)"""
 import argparse
 import json
 import urllib.error

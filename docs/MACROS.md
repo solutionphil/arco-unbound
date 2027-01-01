@@ -8,7 +8,7 @@ install is in the [Manual](MANUAL.md).
 
 > The pictures of the display are drawn on a PC from the display's own page code, with example values. The other
 > pictures are drawings, not screenshots: buttons, switches and dialogs look a little different in Mainsail and in
-> Fluidd. The guide describes kit **1.2.13**.
+> Fluidd. The guide describes kit **1.2.14**.
 
 > 🛑 **Do not install KAOS.** It is currently no longer supported and must not be installed on Arco Unbound: it is
 > incompatible with the new scripts and the new software.
