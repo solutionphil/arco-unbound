@@ -54,7 +54,7 @@ project's release page and compare the zip's checksum with the one given there. 
 the printer checks every file of the package against the checksums in the package's own list; that catches a
 damaged stick or an interrupted copy, not a deliberate change.
 On the display it is **System → Updates**. With more than one update on offer it shows a list: tap the parts you want,
-then **Install** in the first row. Only the kit is chosen to begin with, so Klipper is updated only when you choose it.
+then **Install now** in the first row or the arrow **>**. Only the kit is chosen to begin with, so Klipper is updated only when you choose it.
 **After a kit update, restart the printer once.** The display asks for it, also when the update was started in the
 browser or over SSH: a minute or two later, and never during a print. If you choose not to restart, its System page
 keeps showing *restart pending*. The list and the question are new in 1.2.13; the question appears from the first

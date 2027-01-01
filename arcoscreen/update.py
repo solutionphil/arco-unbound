@@ -374,7 +374,16 @@ MSG = {   # key: (de, en, zh_hans, zh_hant, fr, es)
     'l_updates': ('Updates auswählen', 'Choose updates', '选择更新', '選擇更新', 'Choisir les mises à jour',
                   'Elegir actualizaciones'),
     'upd_go': ('Installieren', 'Install', '安装', '安裝', 'Installer', 'Instalar'),
+    'upd_go_now': ('→ Jetzt installieren', '→ Install now', '→ 立即安装', '→ 立即安裝', '→ Installer maintenant',
+                   '→ Instalar ahora'),
     'upd_go_i': ('%d ausgewählt', '%d selected', '已选 %d 项', '已選 %d 項', '%d choisi(s)', '%d elegido(s)'),
+    # the check asks every source on the internet, about 20 seconds: said at once (ownsystem.system_update)
+    'upd_chk_t': ('Suche nach Updates …', 'Checking for updates …', '正在检查更新 …', '正在檢查更新 …',
+                  'Recherche de mises à jour …', 'Buscando actualizaciones …'),
+    'upd_chk_b': ('Das dauert bis zu einer Minute. Das Ergebnis erscheint von selbst.',
+                  'This takes up to a minute. The result appears by itself.', '最多需要一分钟。结果会自动显示。',
+                  '最多需要一分鐘。結果會自動顯示。', "Cela prend jusqu'à une minute. Le résultat s'affiche tout seul.",
+                  'Tarda hasta un minuto. El resultado aparece solo.'),
     # Moonraker's update list on the display (ownsystem.system_update, U11, 2026-11-27): what an owner calls them
     'upn_kit': ('Unbound-Kit', 'Unbound kit', 'Unbound 套件', 'Unbound 套件', 'Kit Unbound', 'Kit Unbound'),
     'upn_web': ('Weboberfläche %s', 'Web interface %s', '网页界面 %s', '網頁介面 %s', 'Interface web %s',

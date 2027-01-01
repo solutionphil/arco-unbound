@@ -332,10 +332,23 @@ class SystemMixin:
     async def system_update(self):
         if not self.update_free():                   # an update restarts Klipper and Moonraker: not under a flash
             return
+        # Moonraker asks every source anew, about 20 seconds, and the key seemed dead (2027-01-01): a note at once. Closed
+        # or left, the result opens nothing; a tap on the key meanwhile brings the note back, with no second check.
+        self.confirm(self.msg('upd_chk_t'), self.msg('upd_chk_b'), yes=False, worm='think')
+        self.upd_check_seq = self.confirm_seq
+        if getattr(self, 'upd_checking', False):
+            return
+        self.upd_checking, vi, err = True, {}, None
         try:
             vi = (await self.mr.call('machine.update.status', {'refresh': True}, timeout=120)).get('version_info', {})
         except Exception as e:
-            self.confirm(self.msg('upd_fail_t'), str(e)[:200], yes=False, worm=True)
+            err = e
+        finally:
+            self.upd_checking = False
+        if self.panel.current_page != 'confirm' or self.confirm_seq != self.upd_check_seq:
+            return
+        if err is not None:
+            self.confirm(self.msg('upd_fail_t'), str(err)[:200], yes=False, worm=True)
             return
         avail = []                                   # (Moonraker's name, its line in the question, old, new)
         for name, info in sorted(vi.items(), key=lambda kv: UPDATE_ORDER(kv[0])):
@@ -373,10 +386,14 @@ class SystemMixin:
         self.panel.goto('list')
         self.render_list()
 
+    def update_pick_go(self):
+        """the line beside the arrows on the last page: the right arrow goes on to the installation"""
+        return '%s: %s' % (self.msg('upd_go'), self.msg('upd_go_i', len(self.upd_chosen)))
+
     def update_pick_row(self, item):
         """(name, info) of one row of the list; None: the row that installs"""
         if item is None:
-            return self.msg('upd_go'), self.msg('upd_go_i', len(self.upd_chosen))
+            return self.msg('upd_go_now'), self.msg('upd_go_i', len(self.upd_chosen))
         name, _, old, new = item
         mark = '● ' if name in self.upd_chosen else '   '
         info = self.msg('upd_list_t', int(new)) if name == 'system' else '%s\r→ %s' % (

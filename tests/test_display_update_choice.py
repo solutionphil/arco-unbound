@@ -67,7 +67,7 @@ class Choice(Base):
         self.open(VI)
         self.assertEqual(self.panel.current_page, 'list')
         self.assertEqual(self.text('list', 't_ltitle'), 'Choose updates')
-        self.assertEqual((self.text('list', 'b_row1'), self.text('list', 't_inf1')), ('Install', '1 selected'))
+        self.assertEqual((self.text('list', 'b_row1'), self.text('list', 't_inf1')), ('→ Install now', '1 selected'))
         self.assertEqual(self.text('list', 'b_row2'), '● Unbound kit')
         self.assertEqual(self.text('list', 't_inf2'), 'v1.2.13-0\r→ v1.2.14-0')
         rows = [self.s.update_pick_row(i)[0] for i in self.s.lst_items[2:]]
@@ -135,6 +135,87 @@ class Choice(Base):
         self.s.state['print_stats'] = {'state': 'printing'}
         self.tap('confirm:yes')
         self.assertEqual(self.upgraded(), [])
+
+    def test_the_right_arrow_goes_on_to_the_installation(self):
+        self.open({k: VI[k] for k in ('arco-unbound', 'system')})
+        self.assertEqual(self.text('list', 't_lpage'), 'Install: 1 selected')
+        self.tap('list:row 3')
+        self.assertEqual(self.text('list', 't_lpage'), 'Install: 2 selected')
+        self.tap('list:next')
+        self.assertEqual((self.panel.current_page, self.s.confirm_back), ('confirm', 'list'))
+        self.assertEqual(self.upgraded(), [])                            # asked first
+        self.tap('confirm:yes')
+        self.assertEqual(self.upgraded(), ['system', 'arco-unbound'])
+
+    def test_with_two_pages_the_arrow_turns_the_page_first(self):
+        self.open(VI)
+        self.assertEqual(self.text('list', 't_lpage'), 'Page 1 / 2 · 8 entries')
+        self.tap('list:next')
+        self.assertEqual((self.panel.current_page, self.s.lst_page), ('list', 1))
+        self.assertEqual(self.text('list', 't_lpage'), 'Install: 1 selected')
+        self.tap('list:prev')
+        self.assertEqual(self.s.lst_page, 0)
+        self.tap('list:next')
+        self.tap('list:next')
+        self.assertEqual(self.panel.current_page, 'confirm')
+        self.tap('confirm:yes')
+        self.assertEqual(self.upgraded(), ['arco-unbound'])
+
+    def slow(self, answer):
+        """a check that answers only when self.gate is set"""
+        self.gate, self.asked, real = asyncio.Event(), 0, self.s.mr.call
+
+        async def call(method, params=None, **kw):
+            if method != 'machine.update.status':
+                return await real(method, params, **kw)
+            self.asked += 1
+            await self.gate.wait()
+            if isinstance(answer, Exception):
+                raise answer
+            return {'version_info': answer}
+        self.s.mr.call = call
+        self.page('system')
+        self.tap('system:update')
+
+    def answer(self):
+        self.gate.set()
+        settle()
+
+    def test_the_check_is_said_at_once(self):
+        self.slow(VI)
+        self.assertEqual(self.text('confirm', 't_title'), 'Checking for updates …')
+        self.assertEqual((self.panel.current_page, self.s.confirm_back), ('confirm', 'system'))
+        self.answer()
+        self.assertEqual(self.panel.current_page, 'list')
+
+    def test_the_check_ends_in_up_to_date_or_an_error(self):
+        for reply, title in (({}, 'Everything is up to date'), (RuntimeError('offline'), 'Update failed')):
+            self.slow(reply)
+            self.answer()
+            self.assertEqual(self.text('confirm', 't_title'), title)
+            self.page('system')
+
+    def test_a_closed_check_opens_nothing(self):
+        self.slow(VI)
+        self.tap('confirm:no')
+        self.page('system')
+        self.answer()
+        self.assertEqual(self.panel.current_page, 'system')
+
+    def test_a_second_tap_brings_the_note_back_without_a_second_check(self):
+        self.slow(VI)
+        self.tap('confirm:no')
+        self.page('system')
+        self.tap('system:update')
+        self.assertEqual(self.text('confirm', 't_title'), 'Checking for updates …')
+        self.answer()
+        self.assertEqual((self.panel.current_page, self.asked), ('list', 1))
+
+    def test_another_question_meanwhile_is_not_replaced(self):
+        self.slow(VI)
+        self.s.confirm('Something else', 'x')
+        self.answer()
+        self.assertEqual(self.text('confirm', 't_title'), 'Something else')
 
     def test_a_long_list_says_how_many_more(self):
         self.open(VI)

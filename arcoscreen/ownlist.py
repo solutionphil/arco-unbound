@@ -188,6 +188,9 @@ class ListMixin:
             self.render_list()
         elif action in ('prev', 'next'):
             pages = self.list_pages()
+            if action == 'next' and self.lst_mode == 'updates' and self.lst_page >= pages - 1:
+                self.spawn(self.list_pick(None))             # chosen, on with it: as the row that installs
+                return
             self.lst_page = (self.lst_page + (-1 if action == 'prev' else 1)) % pages
             self.render_list()
         elif action == 'row':
@@ -306,7 +309,10 @@ class ListMixin:
             p.set('list.b_row%d.txt' % (r + 1), name)
             p.set('list.t_inf%d.txt' % (r + 1), info)
         n = len(self.lst_items)
-        p.set('list.t_lpage.txt', self.msg('l_page', self.lst_page + 1, pages, n) if n > LIST_ROWS else '')
+        foot = self.msg('l_page', self.lst_page + 1, pages, n) if n > LIST_ROWS else ''
+        if self.lst_mode == 'updates' and self.lst_page == pages - 1:
+            foot = self.update_pick_go()
+        p.set('list.t_lpage.txt', foot)
 
     async def list_pick(self, item):
         if self.lst_mode == 'country':
