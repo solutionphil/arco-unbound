@@ -18,6 +18,9 @@ WPA_CLI = '/usr/sbin/wpa_cli'
 IFACE = 'wlan0'
 CONNECT_TIMEOUT = 30
 ADDRESS_TIMEOUT = 20           # s for the router to give an address after joining
+# who does the WPA2 handshake, the Wi-Fi service or the chip (2027-01-01): the root-owned copy of
+# scripts/arco-wifi-mode.sh, installed with its sudoers rule by scripts/optimize-boot.sh
+MODE_HELPER = ['sudo', '-n', '/usr/local/sbin/arco-wifi-mode']
 
 
 def wpa(*args):
@@ -82,6 +85,7 @@ class Wifi(object):
         self.ip = None
         self.no_address = False         # joined, but the router has given the Wi-Fi no address (2027-01-01)
         self.selected = None
+        self.failed_raw = None          # the network the last attempt did not get onto (2027-01-01)
 
     # ------------------------------------------------------------------ status
     async def refresh_status(self):
@@ -173,6 +177,45 @@ class Wifi(object):
             return None
         self.selected = self.networks[k]
         return self.selected
+
+    async def handshake(self, what):
+        """ask the root helper for the other way of the handshake ('other'), to keep what runs now ('keep') or to go
+        back to the stored way ('back'); True when it did"""
+        try:
+            rc, out, err = await self.run(MODE_HELPER + [what], 75)     # s: it reloads the driver
+        except Exception as e:
+            log.warning('wifi handshake %s: %s', what, e)
+            return False
+        if rc != 0:
+            log.warning('wifi handshake %s: rc %s %s', what, rc, ((out or '') + (err or '')).strip()[-200:])
+        return rc == 0
+
+    async def join(self, net, password, other_way=None):
+        """join a network of the list: 'ok', 'noip' (joined, but no address) or 'fail'.
+
+        The first failure is reported at once: it is nearly always a mistyped password. When the same network fails
+        a second time in a row, the handshake is done the other way (Wi-Fi service or chip) and the network is
+        tried once more. Only a real connection keeps that way, anything else puts the old one back. other_way() is
+        called before that, so the page can say that it takes longer."""
+        raw = net.get('raw') or raw_of(net['ssid'])
+        res = await self._join_once(raw, password)
+        if res != 'ok' and net.get('secure') and self.failed_raw == raw:
+            if other_way:
+                other_way()
+            log.info('wifi: second failure in a row, trying the handshake the other way')
+            if await self.handshake('other'):
+                if await self._join_once(raw, password) == 'ok':
+                    res = 'ok'
+                    await self.handshake('keep')
+                else:
+                    await self.handshake('back')
+        self.failed_raw = None if res == 'ok' else raw
+        return res
+
+    async def _join_once(self, raw, password):
+        if not await self._wpa_connect(raw, password):
+            return 'fail'
+        return 'ok' if await self.wait_address() else 'noip'
 
     async def _wpa_connect(self, ssid, password):
         """add (or reuse) a network block, select it, wait for COMPLETED; always re-enable the other networks.

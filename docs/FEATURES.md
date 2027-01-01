@@ -294,6 +294,8 @@ Files sliced with earlier profiles keep working.
   setup network, **`Arco-Unbound-Setup`**, for a phone.
 - **`unbound.local`** instead of looking for an IP address.
 - **No account and no remote service** is needed to print.
+- **Wi-Fi with a way back:** there are two ways to do the handshake with the router. If the printer does not get online
+  one way, it tries the other and keeps the one that connects ([how](TROUBLESHOOTING.md#wifi-wpa2)).
 - **Privacy mode:** one button takes the printer off every network, Wi-Fi and LAN. It stays off after a restart.
   Printing from the printer's files and a USB stick goes on, and so do updates from a stick.
 

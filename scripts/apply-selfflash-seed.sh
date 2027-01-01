@@ -29,6 +29,9 @@ start_wifi(){
     return 0
   fi
   systemctl reset-failed wpa_supplicant@wlan0 2>/dev/null; systemctl restart wpa_supplicant@wlan0 2>/dev/null || echo "[selfflash-seed] WARN: wpa_supplicant@wlan0 would not start — check: systemctl status wpa_supplicant@wlan0" >&2
+  # At the very first start the Wi-Fi check (arco-wifi-mode.sh) has looked before this network was there and has
+  # ended with "no Wi-Fi stored". Once more, now that there is one; while it still runs this does nothing.
+  systemctl --no-block start arco-wifi-mode.service 2>/dev/null || true
 }
 
 SEED_WIFI_APPLIED=0                # set to 1 as soon as a Wi-Fi config has really been written

@@ -507,8 +507,8 @@ yourself.
 
 ## Root helpers
 
-arcoscreen runs as `mks` without root. Two root-owned programs do what needs more, both installed by the kit from
-`scripts/`. The kit's rules let `mks` call exactly these two without a password and nothing else, so your program
+arcoscreen runs as `mks` without root. Three root-owned programs do what needs more, all installed by the kit from
+`scripts/`. The kit's rules let `mks` call exactly these three without a password and nothing else, so your program
 cannot run other commands as root this way.
 
 **`sudo -n /usr/local/sbin/arco-privacy <word>`** switches the network. The rule names these four calls:
@@ -545,6 +545,17 @@ It writes lines that begin with `::` to its output and waits for `yes` or anothe
 The script refuses during a print and holds the lock `/run/lock/arco-mcuflash.lock`. **Never** stop it, restart the
 printer or flash the display while it runs. A broken write can leave the toolhead without firmware, see
 [Flashing the MCUs](MCU-FLASH.md).
+
+**`sudo -n /usr/local/sbin/arco-wifi-mode <word>`** chooses who does the Wi-Fi handshake, the Wi-Fi service or the chip.
+For a second attempt when joining a network fails; each switch takes the Wi-Fi away for about ten seconds. Exit code 3:
+refused for now (a print, the privacy mode, the setup portal). The rule names these four calls:
+
+| Word | Effect |
+|---|---|
+| `status` | prints `service` or `chip` |
+| `other` | switches to the other way, until the next restart. Networks not saved yet are gone: add yours again |
+| `keep` | keeps the way that is running now |
+| `back` | back to the stored way |
 
 **Without `sudo`:** `timedatectl set-timezone <zone>` is allowed to `mks` by a rule of its own. Wi-Fi goes through
 `wpa_cli`, which works for `mks` as a member of the group `netdev`.

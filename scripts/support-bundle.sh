@@ -69,6 +69,8 @@ fi
 for f in arco-reconcile.log arco-update-refresh.log arco-wifi-seed.log arco-wifi-rearm.log; do
   [ -f "$LOGS/$f" ] && tail -c 262144 "$LOGS/$f" > "$D/$f" 2>/dev/null
 done
+# who does the Wi-Fi handshake on this printer, and what the check at boot found (arco-wifi-mode.sh)
+[ -f /var/lib/arco-unbound/wifi-mode.log ] && cp /var/lib/arco-unbound/wifi-mode.log "$D/arco-wifi-mode.log" 2>/dev/null
 
 # ── the three config files that are ours to share ────────────────────────────────────────────────
 for f in printer.cfg AddOn.cfg moonraker.conf; do

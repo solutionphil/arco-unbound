@@ -294,7 +294,8 @@ class DisplayWifi(unittest.TestCase):
 
     def test_the_panel_passes_the_bytes(self):
         src = read(os.path.join(ROOT, 'arcoscreen', 'ownwifi.py'))
-        self.assertIn("self._wpa_connect(net.get('raw') or net['ssid'], password)", src)
+        self.assertIn('self.join(net, password', src)
+        self.assertIn("raw = net.get('raw') or raw_of(net['ssid'])", read(os.path.join(ROOT, 'arcoscreen', 'wifi.py')))
 
     def test_portal_and_display_decode_alike(self):
         p = load_portal()

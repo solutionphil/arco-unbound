@@ -34,6 +34,7 @@ those paths, so the folder stays flat and the groups below are the map. systemd 
 | `arco-firstwifi` | bring up Wi-Fi from `/boot/arco-wifi.txt` |
 | `wifi-portal/` | the phone set-up portal (`Arco-Unbound-Setup` access point) |
 | `arco-wifi-rearm.sh` | put the set-up portal back within reach when the network is lost |
+| `arco-wifi-mode.sh` | who does the Wi-Fi handshake, the Wi-Fi service or the chip (`status` / `other` / `keep` / `back` / `service` / `chip`), and the check at every boot that tries the other way when the Wi-Fi does not connect; installed root-owned as `/usr/local/sbin/arco-wifi-mode` by `optimize-boot.sh` |
 | `arco-write-ip.sh` | leave a "how to reach me" note on the USB stick |
 | `arco-update-refresh.sh` | clear the update manager's "INVALID" after a fresh flash |
 | `apply-web-seeds.sh` | the web-interface seeds in order (`arco-web-seeds.service`), incl. `apply-macro-groups.py` |

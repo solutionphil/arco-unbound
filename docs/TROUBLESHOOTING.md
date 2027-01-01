@@ -157,9 +157,19 @@ When the panel does not report an Unbound version, Mainsail and Fluidd show the 
 **The printer does not join the Wi-Fi although the password is right**
 Or the display says *No address from the router*, or `unbound.local` and the IP address do not answer, or the Wi-Fi is
 gone after a restart. (Before 1.2.13 the display said *connected* even without an address.)
-Look at the encryption your router uses. With **WPA2 + WPA3** mixed, one owner's printer did not get onto the
-network, and **WPA2 (CCMP)** alone solved it. Other routers work with the mixed setting, so change it only when you
-have this problem.
+First let the printer try by itself (since 1.2.13). There are two ways to do the Wi-Fi handshake with the router: in the
+printer's Wi-Fi service or in its Wi-Fi chip. The printer uses the service and changes over when that does not connect:
+
+- **A network is stored already:** switch the printer off and on and wait three minutes. When the router answers but
+  the connection fails, the printer tries the other way and keeps it if that one connects.
+- **You are choosing the network on the display:** enter the password again. After the second failure in a row the
+  display says *Trying a second way*. That takes up to two minutes.
+
+It never changes over during a print. [More about it](#wifi-handshake).
+
+If that does not help, look at the encryption your router uses. With **WPA2 + WPA3** mixed, one owner's printer did not
+get onto the network, and **WPA2 (CCMP)** alone solved it. Other routers work with the mixed setting, so change it only
+when you have this problem.
 
 1. In the router, set the security of the 2.4 GHz network to **WPA2 (CCMP)**, also called WPA2-PSK (AES). On a
    FRITZ!Box it is the WPA mode in the security settings of the wireless network. A guest network with WPA2 is enough
@@ -168,6 +178,20 @@ have this problem.
 3. Still not on the network? Choose it again on the display's Wi-Fi page and enter the password.
 
 With a mesh, change it in the main router and check that the repeater has taken it over.
+
+<a id="wifi-handshake"></a>
+
+**Which way does my printer use for the Wi-Fi handshake, and how do I change it?**
+Over SSH (or with a network cable, when the Wi-Fi is the problem):
+```bash
+sudo arco-wifi-mode status
+sudo arco-wifi-mode chip
+sudo arco-wifi-mode service
+```
+`status` answers `service` or `chip`. The other two set it for good and switch at once; the Wi-Fi is gone for about ten
+seconds, and an SSH session over Wi-Fi may hang. What the check at each start found is in
+`/var/lib/arco-unbound/wifi-mode.log`, which is also in the support bundle. After the update to 1.2.13 the new way
+starts at the latest with the second restart of the printer. If you have `brcmfmac` options of your own in `/etc/modprobe.d`, the kit sets nothing.
 
 <a id="ssh-host-key"></a>
 

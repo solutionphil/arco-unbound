@@ -197,7 +197,7 @@ After an OrcaSlicer update, check that an **UNBOUND** profile is still the selec
 | Flash armed, but you changed your mind | `sudo sh install-unbound.sh` → cancel, or pull the stick and power-cycle before the write starts |
 | Display stays on the boot screen for > 30 min | power-cycle once; then `unbound` → `d` |
 | Printer moved, no network | use the Wi-Fi page on the display |
-| Wi-Fi password right, still no network | set the 2.4 GHz network in the router to **WPA2 (CCMP)** instead of WPA2 + WPA3, then switch the printer off and on |
+| Wi-Fi password right, still no network | enter it a second time: the display then tries another way, up to two minutes. Still nothing: set the 2.4 GHz network in the router to **WPA2 (CCMP)** instead of WPA2 + WPA3, then switch the printer off and on |
 | SSH: `REMOTE HOST IDENTIFICATION HAS CHANGED` | normal after an installation: `ssh-keygen -R <printer-ip>` on your PC, then log in again |
 | Klipper error after an update | `unbound` → `r` (emergency repair) |
 

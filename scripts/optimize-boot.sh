@@ -821,6 +821,65 @@ EOF
   echo "  wifi-rearm service installed + enabled (setup portal returns if the config is ever lost)"
 fi
 
+# 4b. Who does the Wi-Fi handshake (2027-01-01): the Wi-Fi service instead of the chip, with a check at every
+#     boot that goes back by itself when a printer does not get online that way. All of it is explained in
+#     arco-wifi-mode.sh. Here: the root-owned copy, the sudoers rule for the display's four calls, the unit, and the
+#     setting -- written once and never again, because from then on the file says what works on THIS printer. It
+#     takes effect when the driver is loaded at the next start; a running Wi-Fi is not touched. An owner's own
+#     brcmfmac options in another file win: then the kit sets nothing.
+#     ARCO_MODPROBE_DIR only exists for the tests.
+_WM_SRC="$SELFDIR/arco-wifi-mode.sh"
+if [ -f "$_WM_SRC" ] && [ -d /usr/local/sbin ]; then
+  _mp="${ARCO_MODPROBE_DIR:-/etc/modprobe.d}"
+  if ! cmp -s "$_WM_SRC" /usr/local/sbin/arco-wifi-mode; then
+    install -o root -g root -m 755 "$_WM_SRC" /usr/local/sbin/arco-wifi-mode \
+      && echo "  Wi-Fi handshake: root helper /usr/local/sbin/arco-wifi-mode installed"
+  fi
+  _wm_rule="$AUSER ALL=(root) NOPASSWD: /usr/local/sbin/arco-wifi-mode status, /usr/local/sbin/arco-wifi-mode other, /usr/local/sbin/arco-wifi-mode keep, /usr/local/sbin/arco-wifi-mode back"
+  if [ -d /etc/sudoers.d ] && [ "$(cat /etc/sudoers.d/arco-wifi-mode 2>/dev/null)" != "$_wm_rule" ]; then
+    _wm_tmp="$(mktemp)"
+    printf '%s\n' "$_wm_rule" > "$_wm_tmp"
+    if ! command -v visudo >/dev/null 2>&1 || visudo -cqf "$_wm_tmp"; then
+      install -o root -g root -m 440 "$_wm_tmp" /etc/sudoers.d/arco-wifi-mode \
+        && echo "  Wi-Fi handshake: sudoers rule for $AUSER (status/other/keep/back of the helper only, no password)"
+    else
+      echo "  Wi-Fi handshake: WARN the sudoers rule did not pass visudo -- not installed"
+      step_failed
+    fi
+    rm -f "$_wm_tmp"
+  fi
+  # the check first, the setting after it: without the way back the setting is not made
+  install -Dm644 /dev/stdin "$SD/arco-wifi-mode.service" <<'EOF'
+[Unit]
+Description=Arco Unbound - check that the Wi-Fi connects, and try the other handshake if it does not
+After=network.target wpa_supplicant@wlan0.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/arco-wifi-mode boot
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  systemctl daemon-reload 2>/dev/null || true
+  if [ ! -x /usr/local/sbin/arco-wifi-mode ] || [ ! -s "$SD/arco-wifi-mode.service" ] \
+     || ! systemctl enable arco-wifi-mode.service >/dev/null 2>&1; then
+    echo "  Wi-Fi handshake: WARN the check at boot could not be switched on -- the setting stays as it is"
+    step_failed
+  elif [ -e "$_mp/arco-wifi.conf" ]; then
+    echo "  Wi-Fi handshake: already decided on this printer ($_mp/arco-wifi.conf) -- left alone"
+  elif grep -Eqsr '^[[:space:]]*options[[:space:]]+brcmfmac[[:space:]]' "$_mp"; then
+    echo "  Wi-Fi handshake: own brcmfmac options found in $_mp -- nothing set"
+  else
+    install -Dm644 /dev/stdin "$_mp/arco-wifi.conf" <<'EOF'
+# Arco Unbound: who does the Wi-Fi handshake, the Wi-Fi service or the chip.
+# Written by arco-wifi-mode; change it with: sudo arco-wifi-mode service   (or: chip)
+options brcmfmac feature_disable=0x2000
+EOF
+    echo "  Wi-Fi handshake: by the Wi-Fi service from the next start on, with a way back"
+  fi
+fi
+
 # 5. unbound.local — so nobody has to go hunting in a router's device list.
 #    Finding the printer is the first wall a new owner hits, and the router's list is the last resort.
 #    systemd-resolved already speaks mDNS -- it is simply switched off per-link, so nothing answers for

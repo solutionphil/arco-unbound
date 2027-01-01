@@ -439,11 +439,27 @@ well.</li>
 right</strong> Or the display says <em>No address from the router</em>,
 or <code>unbound.local</code> and the IP address do not answer, or the
 Wi-Fi is gone after a restart. (Before 1.2.13 the display said
-<em>connected</em> even without an address.) Look at the encryption your
-router uses. With <strong>WPA2 + WPA3</strong> mixed, one owner’s
-printer did not get onto the network, and <strong>WPA2 (CCMP)</strong>
-alone solved it. Other routers work with the mixed setting, so change it
-only when you have this problem.</p>
+<em>connected</em> even without an address.) First let the printer try
+by itself (since 1.2.13). There are two ways to do the Wi-Fi handshake
+with the router: in the printer’s Wi-Fi service or in its Wi-Fi chip.
+The printer uses the service and changes over when that does not
+connect:</p>
+<ul>
+<li><strong>A network is stored already:</strong> switch the printer off
+and on and wait three minutes. When the router answers but the
+connection fails, the printer tries the other way and keeps it if that
+one connects.</li>
+<li><strong>You are choosing the network on the display:</strong> enter
+the password again. After the second failure in a row the display says
+<em>Trying a second way</em>. That takes up to two minutes.</li>
+</ul>
+<p>It never changes over during a print. <a href="#wifi-handshake">More
+about it</a>.</p>
+<p>If that does not help, look at the encryption your router uses. With
+<strong>WPA2 + WPA3</strong> mixed, one owner’s printer did not get onto
+the network, and <strong>WPA2 (CCMP)</strong> alone solved it. Other
+routers work with the mixed setting, so change it only when you have
+this problem.</p>
 <ol type="1">
 <li>In the router, set the security of the 2.4 GHz network to
 <strong>WPA2 (CCMP)</strong>, also called WPA2-PSK (AES). On a FRITZ!Box
@@ -455,6 +471,22 @@ page and enter the password.</li>
 </ol>
 <p>With a mesh, change it in the main router and check that the repeater
 has taken it over.</p>
+<p><a id="wifi-handshake"></a></p>
+<p><strong>Which way does my printer use for the Wi-Fi handshake, and
+how do I change it?</strong> Over SSH (or with a network cable, when the
+Wi-Fi is the problem):</p>
+<pre class="bash"><code>sudo arco-wifi-mode status
+sudo arco-wifi-mode chip
+sudo arco-wifi-mode service</code></pre>
+<p><code>status</code> answers <code>service</code> or
+<code>chip</code>. The other two set it for good and switch at once; the
+Wi-Fi is gone for about ten seconds, and an SSH session over Wi-Fi may
+hang. What the check at each start found is in
+<code>/var/lib/arco-unbound/wifi-mode.log</code>, which is also in the
+support bundle. After the update to 1.2.13 the new way starts at the
+latest with the second restart of the printer. If you have
+<code>brcmfmac</code> options of your own in
+<code>/etc/modprobe.d</code>, the kit sets nothing.</p>
 <p><a id="ssh-host-key"></a></p>
 <p><strong>SSH says
 <code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></strong> Normal

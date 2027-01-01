@@ -636,7 +636,7 @@ More: [FAQ, *Can I go back to stock?*](FAQ.md)
 | After the restart the old system starts | the stick was not found: leave it in, image on the top level, install again |
 | Display shows *Write FAILED* or *Verify FAILED* | leave the stick in, switch off and on **once**, then install again; if nothing starts: [Appendix A](#appendix-a) |
 | Display dark for more than 30 minutes at the first start | switch off and on once, then `unbound` → `d` |
-| No network after the first start | Wi-Fi page on the display. The password is right and it still does not join: [set the router to WPA2](TROUBLESHOOTING.md#wifi-wpa2) |
+| No network after the first start | Wi-Fi page on the display. The password is right and it still does not join: enter it a second time, the display then tries another way. Still nothing: [set the router to WPA2](TROUBLESHOOTING.md#wifi-wpa2) |
 | SSH: `REMOTE HOST IDENTIFICATION HAS CHANGED` | [remove the old key on your PC](TROUBLESHOOTING.md#ssh-host-key) |
 | `mcu: Unable to connect`, *Klipper error* | from the factory system: [Step 7](#step-7). Otherwise `unbound` → `r` |
 | Klipper does not start after an update | `unbound` → `r` (emergency repair) |

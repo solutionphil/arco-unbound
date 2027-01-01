@@ -106,11 +106,13 @@ class OwnWifi(wifimod.Wifi):
         s = self.screen
         s.confirm(s.msg('wifi_conn_t'), net['ssid'], buttons=False)
         log.info('connecting to %r', net['ssid'])            # never log the password
-        ok = await self._wpa_connect(net.get('raw') or net['ssid'], password)   # the real bytes (2026-12-14)
+        # a second failure in a row tries the handshake the other way, which takes longer (2027-01-01)
+        res = await self.join(net, password, lambda: s.confirm(
+            s.msg('wifi_conn_t'), '%s\r%s' % (net['ssid'], s.msg('wifi_conn2_b')), buttons=False))
+        ok = res != 'fail'
         if ok:
-            there = await self.wait_address()
             await self.scan()
-            if not there:
+            if res == 'noip':
                 # "Connected" was shown here while nothing on the network reached the printer (first report from the
                 # field, 2026-12-28: a router with WPA2 + WPA3)
                 log.warning('wifi: joined %r, but no address after %d s', net['ssid'], wifimod.ADDRESS_TIMEOUT)

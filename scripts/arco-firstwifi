@@ -198,6 +198,9 @@ else
 fi
 
 systemctl restart wpa_supplicant@wlan0.service 2>/dev/null || true
+# the check that tries the other handshake when this network does not connect (arco-wifi-mode.sh): it has looked
+# before the network was written. While it still runs this does nothing.
+systemctl --no-block start arco-wifi-mode.service 2>/dev/null || true
 # Give DHCP a chance before deciding. networkd owns the address; nothing to do but wait for it.
 for _ in $(seq 1 20); do
   ip -4 addr show wlan0 2>/dev/null | grep -q 'inet ' && done_ok

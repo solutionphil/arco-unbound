@@ -1679,10 +1679,10 @@ fails: send <code>TURN_OFF_HEATERS</code> yourself.</p>
 </table>
 <p><a id="helpers"></a></p>
 <h2 id="root-helpers">Root helpers</h2>
-<p>arcoscreen runs as <code>mks</code> without root. Two root-owned
-programs do what needs more, both installed by the kit from
+<p>arcoscreen runs as <code>mks</code> without root. Three root-owned
+programs do what needs more, all installed by the kit from
 <code>scripts/</code>. The kit’s rules let <code>mks</code> call exactly
-these two without a password and nothing else, so your program cannot
+these three without a password and nothing else, so your program cannot
 run other commands as root this way.</p>
 <p><strong><code>sudo -n /usr/local/sbin/arco-privacy &lt;word&gt;</code></strong>
 switches the network. The rule names these four calls:</p>
@@ -1786,6 +1786,43 @@ something at the toolhead</td>
 it, restart the printer or flash the display while it runs. A broken
 write can leave the toolhead without firmware, see <a
 href="MCU-FLASH.html">Flashing the MCUs</a>.</p>
+<p><strong><code>sudo -n /usr/local/sbin/arco-wifi-mode &lt;word&gt;</code></strong>
+chooses who does the Wi-Fi handshake, the Wi-Fi service or the chip. For
+a second attempt when joining a network fails; each switch takes the
+Wi-Fi away for about ten seconds. Exit code 3: refused for now (a print,
+the privacy mode, the setup portal). The rule names these four
+calls:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Word</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td>prints <code>service</code> or <code>chip</code></td>
+</tr>
+<tr>
+<td><code>other</code></td>
+<td>switches to the other way, until the next restart. Networks not
+saved yet are gone: add yours again</td>
+</tr>
+<tr>
+<td><code>keep</code></td>
+<td>keeps the way that is running now</td>
+</tr>
+<tr>
+<td><code>back</code></td>
+<td>back to the stored way</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Without <code>sudo</code>:</strong>
 <code>timedatectl set-timezone &lt;zone&gt;</code> is allowed to
 <code>mks</code> by a rule of its own. Wi-Fi goes through
