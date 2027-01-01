@@ -133,7 +133,7 @@ after the first Resume? Press **Purge more** on the display. Lengths and speeds 
   nozzle and feed or pull the filament at the toolhead.
 - **Start:** display **Filament** (the AMS page opens when an AMS is connected), or the buttons in Mainsail and Fluidd.
   Not while a print runs; in a pause it is allowed.
-- **Options with the AMS:** `SLOT=1` to `4`, `TEMP`. `UNLOAD_FILAMENT` without a slot takes the loaded one.
+- **Options with the AMS:** `SLOT=1` to `4` (to `8` with a [second AMS](FAQ.md#second-ams)), `TEMP`. `UNLOAD_FILAMENT` without a slot takes the loaded one.
 - **Options without it:** `TEMP`, `LENGTH` (80 mm to load, 90 mm to unload), `PURGE` (50 mm, only to load).
 
 <p>

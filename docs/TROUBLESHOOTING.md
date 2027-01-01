@@ -303,8 +303,9 @@ the AMS is switched on and its USB cable is in.
 
 Other USB devices with a serial port, such as a probe or a sensor board, can take the number the AMS usually has
 (`/dev/ttyACM1`). The printer then looks for the AMS by its USB name and says so in the console: `the AMS is on …,
-not on …`. This works with one AMS connected. With two units, or when it is still not found, switch the printer
-off, unplug the other USB devices and try again with the AMS alone.
+not on …`. This works with one AMS set up; for two, see
+[Can I connect a second AMS?](FAQ.md#second-ams). When it is still not found, switch the printer off, unplug the
+other USB devices and try again with the AMS alone.
 
 **A spool ran out or the filament broke, and the print paused**
 The display names the slot. Put a new spool into **that same slot**, then tap **Resume**. When the toolhead

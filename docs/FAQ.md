@@ -433,6 +433,36 @@ it came from and refuses to load or change anything until it does: the display a
 you are loading. It is not, so answer No, unplug or switch off the AMS again, unload on the filament page, and
 bring the AMS back.
 
+<a id="second-ams"></a>
+
+**Can I connect a second AMS?**
+Yes, but this is **experimental**: the driver supports two units and is checked with simulated ones, not yet on a
+printer with two real ones. Watch the first prints. The spools of the second unit are slots 5 to 8.
+
+1. Connect the first AMS alone, switch it on and enter `ls /dev/serial/by-id/` over SSH. Note the name that
+   contains `STM32_Virtual_ComPort`. Connect the second AMS too, enter the command again and note the new name. The
+   two differ in the serial number at the end.
+2. In `printer.cfg`, set both names in the section `[arco_ams]`, the first AMS as `dev_port`:
+
+   ```
+   [arco_ams]
+   dev_port: /dev/serial/by-id/usb-STMicroelectronics_STM32_Virtual_ComPort_<serial 1>-if00
+   dev_port2: /dev/serial/by-id/usb-STMicroelectronics_STM32_Virtual_ComPort_<serial 2>-if00
+   ```
+
+   `/dev/ttyACM1` and `/dev/ttyACM2` work as well. But those numbers follow the order in which the devices appear, so
+   the two units can swap, and with `dev_port2` set the printer does not look for an AMS on another port by itself.
+3. Save and restart Klipper. `ARCO_AMS_STATUS` in the console shows both units.
+
+- **The display shows slots 1 to 4 only.** Load and unload the others in Mainsail or Fluidd, for example with
+  `LOAD_FILAMENT SLOT=5 TEMP=230` and `UNLOAD_FILAMENT SLOT=5 TEMP=230`.
+- **Slicer:** filament 5 of the project comes from slot 5, and so on up to 8. The display can assign the first four
+  filaments to other slots, but only to slots 1 to 4.
+- **Auto-refill** stays within one unit: a spool in slots 1 to 4 is never followed by one in slots 5 to 8.
+- **Slots 5 to 8 do not feed, or the wrong one does:** the second unit may count its slots differently. Add
+  `second_unit_channels: global` to the same section, restart Klipper and try again with one slot. Please report
+  which setting works for you.
+
 **How do I clean the nozzle by hand?**
 Press the macro **NOZZLE_CLEAN** in Mainsail or Fluidd. The printer heats the nozzle for the loaded material over the
 chute, then wipes it again and again while it cools to 140 °C, and leaves the heater off. That takes a few minutes. If

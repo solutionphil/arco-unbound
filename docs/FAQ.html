@@ -865,6 +865,46 @@ load or change anything until it does: the display asks whether it is
 from the slot you are loading. It is not, so answer No, unplug or switch
 off the AMS again, unload on the filament page, and bring the AMS
 back.</p>
+<p><a id="second-ams"></a></p>
+<p><strong>Can I connect a second AMS?</strong> Yes, but this is
+<strong>experimental</strong>: the driver supports two units and is
+checked with simulated ones, not yet on a printer with two real ones.
+Watch the first prints. The spools of the second unit are slots 5 to
+8.</p>
+<ol type="1">
+<li><p>Connect the first AMS alone, switch it on and enter
+<code>ls /dev/serial/by-id/</code> over SSH. Note the name that contains
+<code>STM32_Virtual_ComPort</code>. Connect the second AMS too, enter
+the command again and note the new name. The two differ in the serial
+number at the end.</p></li>
+<li><p>In <code>printer.cfg</code>, set both names in the section
+<code>[arco_ams]</code>, the first AMS as <code>dev_port</code>:</p>
+<pre><code>[arco_ams]
+dev_port: /dev/serial/by-id/usb-STMicroelectronics_STM32_Virtual_ComPort_&lt;serial 1&gt;-if00
+dev_port2: /dev/serial/by-id/usb-STMicroelectronics_STM32_Virtual_ComPort_&lt;serial 2&gt;-if00</code></pre>
+<p><code>/dev/ttyACM1</code> and <code>/dev/ttyACM2</code> work as well.
+But those numbers follow the order in which the devices appear, so the
+two units can swap, and with <code>dev_port2</code> set the printer does
+not look for an AMS on another port by itself.</p></li>
+<li><p>Save and restart Klipper. <code>ARCO_AMS_STATUS</code> in the
+console shows both units.</p></li>
+</ol>
+<ul>
+<li><strong>The display shows slots 1 to 4 only.</strong> Load and
+unload the others in Mainsail or Fluidd, for example with
+<code>LOAD_FILAMENT SLOT=5 TEMP=230</code> and
+<code>UNLOAD_FILAMENT SLOT=5 TEMP=230</code>.</li>
+<li><strong>Slicer:</strong> filament 5 of the project comes from slot
+5, and so on up to 8. The display can assign the first four filaments to
+other slots, but only to slots 1 to 4.</li>
+<li><strong>Auto-refill</strong> stays within one unit: a spool in slots
+1 to 4 is never followed by one in slots 5 to 8.</li>
+<li><strong>Slots 5 to 8 do not feed, or the wrong one does:</strong>
+the second unit may count its slots differently. Add
+<code>second_unit_channels: global</code> to the same section, restart
+Klipper and try again with one slot. Please report which setting works
+for you.</li>
+</ul>
 <p><strong>How do I clean the nozzle by hand?</strong> Press the macro
 <strong>NOZZLE_CLEAN</strong> in Mainsail or Fluidd. The printer heats
 the nozzle for the loaded material over the chute, then wipes it again
