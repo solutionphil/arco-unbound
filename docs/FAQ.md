@@ -53,7 +53,9 @@ The package is not signed, so it is only as trustworthy as the place you got it 
 project's release page and compare the zip's checksum with the one given there. Before it installs anything,
 the printer checks every file of the package against the checksums in the package's own list; that catches a
 damaged stick or an interrupted copy, not a deliberate change.
-Your own edits to the kit's files in `~/arco-unbound` are set aside first with `git stash` and kept there;
+**If you changed files of the kit** in `~/arco-unbound`, the update manager of Mainsail and Fluidd and the update key
+of the display do not install the update. Use the macro `UNBOUND_UPDATE`, `unbound` → `6` or the stick instead: they
+set your edits aside first with `git stash` and keep them there, and the kit then runs without them;
 nothing is deleted, and the display says so once. Over SSH, `git -C ~/arco-unbound stash list` shows them and
 `git -C ~/arco-unbound stash pop` puts the newest back (remove one you no longer need with `stash drop`).
 

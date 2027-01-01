@@ -434,6 +434,38 @@ with its exact name on the stick and power-cycle. Without a working
 display, the portal’s <em>Other / hidden network…</em> takes it as
 well.</li>
 </ul>
+<p><a id="wifi-wpa2"></a></p>
+<p><strong>The printer does not join the Wi-Fi although the password is
+right</strong> Or it says <em>connected</em>, but
+<code>unbound.local</code> and the IP address do not answer, or the
+Wi-Fi is gone after a restart. Look at the encryption your router uses.
+With <strong>WPA2 + WPA3</strong> mixed, one owner’s printer did not get
+onto the network, and <strong>WPA2 (CCMP)</strong> alone solved it.
+Other routers work with the mixed setting, so change it only when you
+have this problem.</p>
+<ol type="1">
+<li>In the router, set the security of the 2.4 GHz network to
+<strong>WPA2 (CCMP)</strong>, also called WPA2-PSK (AES). On a FRITZ!Box
+it is the WPA mode in the security settings of the wireless network. A
+guest network with WPA2 is enough to try it.</li>
+<li>Switch the printer off and on.</li>
+<li>Still not on the network? Choose it again on the display’s Wi-Fi
+page and enter the password.</li>
+</ol>
+<p>With a mesh, change it in the main router and check that the repeater
+has taken it over.</p>
+<p><a id="ssh-host-key"></a></p>
+<p><strong>SSH says
+<code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></strong> Normal
+after an installation: the new system makes its own keys, and your PC
+still remembers those of the old one. Remove the old entry on your PC,
+once for each name you use, then log in again and answer
+<code>yes</code>:</p>
+<pre class="bash"><code>ssh-keygen -R unbound.local
+ssh-keygen -R &lt;printer-ip&gt;</code></pre>
+<p>PuTTY shows a warning of its own instead: accept the new key there.
+If the message comes without an installation before it, check first that
+the address really belongs to your printer.</p>
 <p><strong><code>unbound.local</code> is not found</strong> Your network
 does not pass mDNS (common on guest and corporate networks). Use the IP:
 the display shows it, the printer writes it to <code>ip.txt</code> on

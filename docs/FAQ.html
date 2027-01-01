@@ -303,13 +303,17 @@ place you got it from: take it from the project’s release page and
 compare the zip’s checksum with the one given there. Before it installs
 anything, the printer checks every file of the package against the
 checksums in the package’s own list; that catches a damaged stick or an
-interrupted copy, not a deliberate change. Your own edits to the kit’s
-files in <code>~/arco-unbound</code> are set aside first with
-<code>git stash</code> and kept there; nothing is deleted, and the
-display says so once. Over SSH,
-<code>git -C ~/arco-unbound stash list</code> shows them and
-<code>git -C ~/arco-unbound stash pop</code> puts the newest back
-(remove one you no longer need with <code>stash drop</code>).</p>
+interrupted copy, not a deliberate change. <strong>If you changed files
+of the kit</strong> in <code>~/arco-unbound</code>, the update manager
+of Mainsail and Fluidd and the update key of the display do not install
+the update. Use the macro <code>UNBOUND_UPDATE</code>,
+<code>unbound</code> → <code>6</code> or the stick instead: they set
+your edits aside first with <code>git stash</code> and keep them there,
+and the kit then runs without them; nothing is deleted, and the display
+says so once. Over SSH, <code>git -C ~/arco-unbound stash list</code>
+shows them and <code>git -C ~/arco-unbound stash pop</code> puts the
+newest back (remove one you no longer need with
+<code>stash drop</code>).</p>
 <p><a id="safety-values"></a></p>
 <p><strong>Why did an update change my
 <code>printer.cfg</code>?</strong> <code>printer.cfg</code> is yours,

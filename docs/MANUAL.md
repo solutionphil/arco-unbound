@@ -253,7 +253,9 @@ Tap **Let's go**:
 choose your network and enter its password; the printer restarts and joins.
 
 From now on you reach the printer at **http://unbound.local** (Mainsail), **http://unbound.local:8808** (Fluidd) and
-with `ssh mks@unbound.local`. If the name is not found, use the IP address on the display.
+with `ssh mks@unbound.local`. If the name is not found, use the IP address on the display. If SSH says
+`REMOTE HOST IDENTIFICATION HAS CHANGED`, that is normal after an installation:
+[remove the old key on your PC](TROUBLESHOOTING.md#ssh-host-key).
 
 **Change the password once.** Log in with SSH and enter `passwd`.
 
@@ -633,7 +635,8 @@ More: [FAQ, *Can I go back to stock?*](FAQ.md)
 | After the restart the old system starts | the stick was not found: leave it in, image on the top level, install again |
 | Display shows *Write FAILED* or *Verify FAILED* | leave the stick in, switch off and on **once**, then install again; if nothing starts: [Appendix A](#appendix-a) |
 | Display dark for more than 30 minutes at the first start | switch off and on once, then `unbound` → `d` |
-| No network after the first start | Wi-Fi page on the display |
+| No network after the first start | Wi-Fi page on the display. The password is right and it still does not join: [set the router to WPA2](TROUBLESHOOTING.md#wifi-wpa2) |
+| SSH: `REMOTE HOST IDENTIFICATION HAS CHANGED` | [remove the old key on your PC](TROUBLESHOOTING.md#ssh-host-key) |
 | `mcu: Unable to connect`, *Klipper error* | from the factory system: [Step 7](#step-7). Otherwise `unbound` → `r` |
 | Klipper does not start after an update | `unbound` → `r` (emergency repair) |
 | Klipper does not start after KAOS was installed | KAOS is not supported here: remove its files and its `[include …]` lines from `printer.cfg`, then `unbound` → `r`. If that does not help, install Arco Unbound again from the stick |

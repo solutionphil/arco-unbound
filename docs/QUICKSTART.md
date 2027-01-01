@@ -196,6 +196,8 @@ After an OrcaSlicer update, check that an **UNBOUND** profile is still the selec
 | Flash armed, but you changed your mind | `sudo sh install-unbound.sh` → cancel, or pull the stick and power-cycle before the write starts |
 | Display stays on the boot screen for > 30 min | power-cycle once; then `unbound` → `d` |
 | Printer moved, no network | use the Wi-Fi page on the display |
+| Wi-Fi password right, still no network | [set the router to WPA2](TROUBLESHOOTING.md#wifi-wpa2) |
+| SSH: `REMOTE HOST IDENTIFICATION HAS CHANGED` | normal after an installation: [remove the old key](TROUBLESHOOTING.md#ssh-host-key) |
 | Klipper error after an update | `unbound` → `r` (emergency repair) |
 
 More: [README](../README.md) · flow diagrams: [INSTALL-FLOW.md](INSTALL-FLOW.md) · flasher details:

@@ -152,6 +152,34 @@ When the panel does not report an Unbound version, Mainsail and Fluidd show the 
   `wifi-seed.txt` with its exact name on the stick and power-cycle. Without a working display, the portal's
   *Other / hidden network…* takes it as well.
 
+<a id="wifi-wpa2"></a>
+
+**The printer does not join the Wi-Fi although the password is right**
+Or it says *connected*, but `unbound.local` and the IP address do not answer, or the Wi-Fi is gone after a restart.
+Look at the encryption your router uses. With **WPA2 + WPA3** mixed, one owner's printer did not get onto the
+network, and **WPA2 (CCMP)** alone solved it. Other routers work with the mixed setting, so change it only when you
+have this problem.
+
+1. In the router, set the security of the 2.4 GHz network to **WPA2 (CCMP)**, also called WPA2-PSK (AES). On a
+   FRITZ!Box it is the WPA mode in the security settings of the wireless network. A guest network with WPA2 is enough
+   to try it.
+2. Switch the printer off and on.
+3. Still not on the network? Choose it again on the display's Wi-Fi page and enter the password.
+
+With a mesh, change it in the main router and check that the repeater has taken it over.
+
+<a id="ssh-host-key"></a>
+
+**SSH says `REMOTE HOST IDENTIFICATION HAS CHANGED`**
+Normal after an installation: the new system makes its own keys, and your PC still remembers those of the old one.
+Remove the old entry on your PC, once for each name you use, then log in again and answer `yes`:
+```bash
+ssh-keygen -R unbound.local
+ssh-keygen -R <printer-ip>
+```
+PuTTY shows a warning of its own instead: accept the new key there. If the message comes without an installation
+before it, check first that the address really belongs to your printer.
+
 **`unbound.local` is not found**
 Your network does not pass mDNS (common on guest and corporate networks). Use the IP: the display shows
 it, the printer writes it to `ip.txt` on the stick at every boot, and your router lists it under the name

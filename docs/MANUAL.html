@@ -641,7 +641,10 @@ restarts and joins.</p>
 <strong>http://unbound.local</strong> (Mainsail),
 <strong>http://unbound.local:8808</strong> (Fluidd) and with
 <code>ssh mks@unbound.local</code>. If the name is not found, use the IP
-address on the display.</p>
+address on the display. If SSH says
+<code>REMOTE HOST IDENTIFICATION HAS CHANGED</code>, that is normal
+after an installation: <a href="TROUBLESHOOTING.html#ssh-host-key">remove
+the old key on your PC</a>.</p>
 <p><strong>Change the password once.</strong> Log in with SSH and enter
 <code>passwd</code>.</p>
 <p><a id="step-7"></a></p>
@@ -1247,7 +1250,14 @@ A</a></td>
 </tr>
 <tr>
 <td>No network after the first start</td>
-<td>Wi-Fi page on the display</td>
+<td>Wi-Fi page on the display. The password is right and it still does
+not join: <a href="TROUBLESHOOTING.html#wifi-wpa2">set the router to
+WPA2</a></td>
+</tr>
+<tr>
+<td>SSH: <code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td>
+<td><a href="TROUBLESHOOTING.html#ssh-host-key">remove the old key on your
+PC</a></td>
 </tr>
 <tr>
 <td><code>mcu: Unable to connect</code>, <em>Klipper error</em></td>
